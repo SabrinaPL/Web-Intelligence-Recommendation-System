@@ -11,7 +11,21 @@
   justify-content: center;
   align-items: center;
 }
+.table {
+  text-align: left;
+  width: 500px;
+  border: whitesmoke 1px solid;
+}
 
+.td,
+.th {
+  border-right: #eaeaea solid 1px;
+  text-align: left;
+}
+
+.tr:nth-child(even) {
+  background-color: rgba(250, 128, 114, 0.247);
+}
 .footer {
   display: flex;
   flex: 1;
