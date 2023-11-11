@@ -1,0 +1,46 @@
+{
+  "iisSettings": {
+    "windowsAuthentication": false,
+    "anonymousAuthentication": true,
+    "iisExpress": {
+      "applicationUrl": "http://localhost:61353",
+      "sslPort": 44373
+    }
+  },
+  "profiles": {
+    "http": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "http://localhost:5030",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "MOVIE_API_URL": "https://v1.nocodeapi.com/nk222su/csv2json/NHLVTwwjBzFkLkCM",
+      "USER_API_URL": "https://v1.nocodeapi.com/nk222su/csv2json/KPyPJqodEprmcJLK",
+      "RATING_API_URL": "https://v1.nocodeapi.com/nk222su/csv2json/BFoGEcRBvBnrCoWY",
+      }
+    },
+    "https": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "https://localhost:7101;http://localhost:5030",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+      "MOVIE_API_URL": "https://v1.nocodeapi.com/nk222su/csv2json/NHLVTwwjBzFkLkCM",
+      "USER_API_URL": "https://v1.nocodeapi.com/nk222su/csv2json/KPyPJqodEprmcJLK",
+      "RATING_API_URL": "https://v1.nocodeapi.com/nk222su/csv2json/BFoGEcRBvBnrCoWY",
+      }
+    },
+    "IIS Express": {
+      "commandName": "IISExpress",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "MOVIE_API_URL": "https://v1.nocodeapi.com/nk222su/csv2json/NHLVTwwjBzFkLkCM",
+      "USER_API_URL": "https://v1.nocodeapi.com/nk222su/csv2json/KPyPJqodEprmcJLK",
+      "RATING_API_URL": "https://v1.nocodeapi.com/nk222su/csv2json/BFoGEcRBvBnrCoWY",
+      }
+    }
+  }
+}
