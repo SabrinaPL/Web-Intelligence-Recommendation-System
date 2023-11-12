@@ -15,9 +15,10 @@
       "applicationUrl": "http://localhost:5030",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "MOVIE_API_URL": "https://v1.nocodeapi.com/nk222su/csv2json/NHLVTwwjBzFkLkCM",
-      "USER_API_URL": "https://v1.nocodeapi.com/nk222su/csv2json/KPyPJqodEprmcJLK",
-      "RATING_API_URL": "https://v1.nocodeapi.com/nk222su/csv2json/BFoGEcRBvBnrCoWY",
+        "MOVIE_API_URL": "https://retoolapi.dev/bNCOmj/moviedataset",
+        "USER_API_URL": "https://retoolapi.dev/8NO9Ra/users",
+        "RATING_API_URL": "https://retoolapi.dev/N84dWx/rating",
+        "RATING_100_API_URL": "https://retoolapi.dev/H8NsbV/rating100",
       }
     },
     "https": {
@@ -27,20 +28,22 @@
       "applicationUrl": "https://localhost:7101;http://localhost:5030",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-      "MOVIE_API_URL": "https://v1.nocodeapi.com/nk222su/csv2json/NHLVTwwjBzFkLkCM",
-      "USER_API_URL": "https://v1.nocodeapi.com/nk222su/csv2json/KPyPJqodEprmcJLK",
-      "RATING_API_URL": "https://v1.nocodeapi.com/nk222su/csv2json/BFoGEcRBvBnrCoWY",
+        "MOVIE_API_URL": "https://retoolapi.dev/bNCOmj/moviedataset",
+        "USER_API_URL": "https://retoolapi.dev/8NO9Ra/users",
+        "RATING_API_URL": "https://retoolapi.dev/N84dWx/rating",
+        "RATING_100_API_URL": "https://retoolapi.dev/H8NsbV/rating100",
       }
-    },
-    "IIS Express": {
-      "commandName": "IISExpress",
-      "launchBrowser": true,
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development",
-        "MOVIE_API_URL": "https://v1.nocodeapi.com/nk222su/csv2json/NHLVTwwjBzFkLkCM",
-      "USER_API_URL": "https://v1.nocodeapi.com/nk222su/csv2json/KPyPJqodEprmcJLK",
-      "RATING_API_URL": "https://v1.nocodeapi.com/nk222su/csv2json/BFoGEcRBvBnrCoWY",
-      }
+    }
+  },
+  "IIS Express": {
+    "commandName": "IISExpress",
+    "launchBrowser": true,
+    "environmentVariables": {
+      "ASPNETCORE_ENVIRONMENT": "Development",
+      "MOVIE_API_URL": "https://retoolapi.dev/bNCOmj/moviedataset",
+      "USER_API_URL": "https://retoolapi.dev/8NO9Ra/users",
+      "RATING_API_URL": "https://retoolapi.dev/N84dWx/rating",
+      "RATING_100_API_URL": "https://retoolapi.dev/H8NsbV/rating100",
     }
   }
 }

@@ -12,29 +12,57 @@
 
 <p>This component demonstrates fetching data from a service.</p>
 
-@if (movies == null || ratings == null)
+@if (ratings == null)
 {
     <p><em>Loading...</em></p>
 }
 else
 {
     <table class="table">
-        <thead>
-            <tr>
-                <th>Title</th>
-                <th>Year</th>
-                <th>Average Rating</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var movie in movies)
+    <thead>
+        <tr>
+            <th>Movie</th>
+            <th>@users?[0].Name</th>
+            <th>@users?[1].Name</th>
+            <th>@users?[2].Name</th>
+            <th>@users?[3].Name</th>
+            <th>@users?[4].Name</th>
+            <th>@users?[5].Name</th>
+            <th>@users?[6].Name</th>
+            <th>@users?[7].Name</th>
+            <!-- Add more headers if there are more users -->
+        </tr>
+    </thead>
+    <tbody>
+        @if (movies != null)
             {
-                <tr>
-                    <td>@movie.Title</td>
-                    <td>@movie.Year</td>
-                    <td>@GetAverageRating(movie.MovieId)</td>
-                </tr>
-            }
+
+                @foreach (var movie in movies)
+                {
+                    <tr>
+                        <td>@movie?.Title</td>
+                        @if (users != null)
+                        {
+                            @foreach (var user in users)
+                            {
+                                @if (ratings != null && movie != null)
+                                {
+                                    Rating? matchingRatings = ratings?.FirstOrDefault(r => r.MovieId != null && r.MovieId.Equals(movie.MovieId)
+                                    && r.UserId !=
+                                    null && r.UserId.Equals(user?.UserId));
+                                    @if (matchingRatings != null)
+                                    {
+                                        <td>@matchingRatings?.RatingValue</td>
+                                    }
+                                    else
+                                    {
+                                        <td>-</td>
+                                    }
+                                }
+                            }
+                        }
+                    </tr>
+                }       }
         </tbody>
     </table>
 }
@@ -42,18 +70,12 @@ else
 @code {
     private List<Movie>? movies;
     private List<Rating>? ratings;
-    private User? user;
+    private List<User>? users;
 
     protected override async Task OnInitializedAsync()
     {
-        movies = await MovieDataService.Get();
-        ratings = await RatingDataService.Get();
-        user = await UserDataService.Get();
-    }
-
-    private double GetAverageRating(int movieId)
-    {
-        var movieRatings = ratings.Where(r => r.MovieId == movieId).Select(r => r.Rating);
-        return movieRatings.Any() ? movieRatings.Average() : 0;
+        movies = await MovieDataService.GetAsync();
+        ratings = await RatingDataService.GetAsync();
+        users = await UserDataService.GetAsync();
     }
 }

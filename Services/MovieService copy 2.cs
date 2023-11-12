@@ -1,3 +1,4 @@
+using System.Text.Json;
 using a1_recommendation_system.Models;
 
 namespace a1_recommendation_system.Services;
@@ -10,8 +11,17 @@ public class MovieService
         HttpClient = httpClient;
     }
 
-    public async Task<List<Movie>> Get()
+    public async Task<List<Movie>> GetAsync()
     {
-        return await HttpClient.GetFromJsonAsync<List<Movie>>(Environment.GetEnvironmentVariable("MOVIE_API_URL"));
+        var movies = new List<Movie>();
+        var response = await HttpClient.GetAsync(Environment.GetEnvironmentVariable("MOVIE_API_URL"));
+
+        if (response.IsSuccessStatusCode)
+        {
+            var content = await response.Content.ReadAsStringAsync();
+            movies = JsonSerializer.Deserialize<List<Movie>>(content);
+        }
+
+        return movies ?? new List<Movie>();
     }
 }

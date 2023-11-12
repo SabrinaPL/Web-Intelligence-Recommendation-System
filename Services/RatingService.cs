@@ -1,3 +1,4 @@
+using System.Text.Json;
 using a1_recommendation_system.Models;
 
 namespace a1_recommendation_system.Services;
@@ -10,8 +11,24 @@ public class RatingService
         HttpClient = httpClient;
     }
 
-    public async Task<List<Rating>> Get()
+    public async Task<List<Rating>> GetAsync()
     {
-        return await HttpClient.GetFromJsonAsync<List<Rating>>(Environment.GetEnvironmentVariable("RATING_API_URL"));
+        var response = await HttpClient.GetAsync(Environment.GetEnvironmentVariable("RATING_API_URL"));
+
+        var content = await response.Content.ReadAsStringAsync();
+        var ratings = JsonSerializer.Deserialize<List<Rating>>(content);
+
+        response = await HttpClient.GetAsync(Environment.GetEnvironmentVariable("RATING_100_API_URL"));
+        content = await response.Content.ReadAsStringAsync();
+        if (ratings != null)
+        {
+            var deserializedRatings = JsonSerializer.Deserialize<List<Rating>>(content);
+
+            if (deserializedRatings != null)
+            {
+                ratings.AddRange(deserializedRatings);
+            }
+        }
+        return ratings ?? new List<Rating>();
     }
 }
