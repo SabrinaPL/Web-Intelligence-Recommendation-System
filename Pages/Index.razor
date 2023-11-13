@@ -1,9 +1,74 @@
 ﻿@page "/"
+@using a1_recommendation_system.Models;
 
-<PageTitle>Index</PageTitle>
+<EditForm Model="@recommendationRequest" OnValidSubmit="@FindRecommendations">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
 
-<h1>Hello, world!</h1>
+    <div>
+        <label for="user">User: </label>
+        <InputSelect id="user" @bind-Value="@recommendationRequest.UserId">
+            @foreach (var user in users)
+            {
+                <option value="@user.UserId">@user.Name</option>
+            }
+        </InputSelect>
+    </div>
 
-Welcome to your new app.
+    <div>
+        <label for="similarity">Similarity: </label>
+        <InputSelect id="similarity" @bind-Value="@recommendationRequest.Similarity">
+            <option value="Euclidean">Euclidean</option>
+            <option value="Pearson">Pearson</option>
+            <!-- Add other similarity measures if any -->
+        </InputSelect>
+    </div>
 
-<SurveyPrompt Title="How is Blazor working for you?" />
+    <button type="submit">Find recommended movies</button>
+</EditForm>
+
+@if (recommendedMovies != null)
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Movie</th>
+                <th>ID</th>
+                <th>Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var movie in recommendedMovies)
+            {
+                <tr>
+                    <td>@movie.Movie</td>
+                    <td>@movie.ID</td>
+                    <td>@movie.Score</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<User> users; // Assume this is populated from your data source
+    private List<Movie> movies;
+    private List<Rating> ratings;
+    private RecommendationRequest recommendationRequest = new RecommendationRequest();
+
+    protected override async Task OnInitializedAsync()
+    {
+        users = await UserService.GetUsersAsync();
+    }
+
+    private async Task FindRecommendations()
+    {
+        recommendedMovies = await RecommendationService.GetRecommendationsAsync(recommendationRequest);
+    }
+
+    public class RecommendationRequest
+    {
+        public int UserId { get; set; }
+        public string Similarity { get; set; }
+    }
+}

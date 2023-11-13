@@ -7,34 +7,6 @@
       "sslPort": 44373
     }
   },
-  "profiles": {
-    "http": {
-      "commandName": "Project",
-      "dotnetRunMessages": true,
-      "launchBrowser": true,
-      "applicationUrl": "http://localhost:5030",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development",
-        "MOVIE_API_URL": "https://retoolapi.dev/bNCOmj/moviedataset",
-        "USER_API_URL": "https://retoolapi.dev/8NO9Ra/users",
-        "RATING_API_URL": "https://retoolapi.dev/N84dWx/rating",
-        "RATING_100_API_URL": "https://retoolapi.dev/H8NsbV/rating100",
-      }
-    },
-    "https": {
-      "commandName": "Project",
-      "dotnetRunMessages": true,
-      "launchBrowser": true,
-      "applicationUrl": "https://localhost:7101;http://localhost:5030",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development",
-        "MOVIE_API_URL": "https://retoolapi.dev/bNCOmj/moviedataset",
-        "USER_API_URL": "https://retoolapi.dev/8NO9Ra/users",
-        "RATING_API_URL": "https://retoolapi.dev/N84dWx/rating",
-        "RATING_100_API_URL": "https://retoolapi.dev/H8NsbV/rating100",
-      }
-    }
-  },
   "IIS Express": {
     "commandName": "IISExpress",
     "launchBrowser": true,
@@ -43,7 +15,35 @@
       "MOVIE_API_URL": "https://retoolapi.dev/bNCOmj/moviedataset",
       "USER_API_URL": "https://retoolapi.dev/8NO9Ra/users",
       "RATING_API_URL": "https://retoolapi.dev/N84dWx/rating",
-      "RATING_100_API_URL": "https://retoolapi.dev/H8NsbV/rating100",
+      "RATING_100_API_URL": "https://retoolapi.dev/H8NsbV/rating100"
+    }
+  },
+  "profiles": {
+    "http": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "applicationUrl": "http://localhost:5030",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "MOVIE_API_URL": "https://retoolapi.dev/bNCOmj/moviedataset",
+        "USER_API_URL": "https://retoolapi.dev/8NO9Ra/users",
+        "RATING_API_URL": "https://retoolapi.dev/N84dWx/rating",
+        "RATING_100_API_URL": "https://retoolapi.dev/H8NsbV/rating100"
+      },
+      "dotnetRunMessages": true
+    },
+    "https": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "applicationUrl": "https://localhost:7101;http://localhost:5030",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "MOVIE_API_URL": "https://retoolapi.dev/bNCOmj/moviedataset",
+        "USER_API_URL": "https://retoolapi.dev/8NO9Ra/users",
+        "RATING_API_URL": "https://retoolapi.dev/N84dWx/rating",
+        "RATING_100_API_URL": "https://retoolapi.dev/H8NsbV/rating100"
+      },
+      "dotnetRunMessages": true
     }
   }
 }
