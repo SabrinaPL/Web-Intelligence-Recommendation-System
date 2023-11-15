@@ -13,7 +13,7 @@ public class UserService
 
     public async Task<List<User>> GetAsync()
     {
-        var response = await HttpClient.GetAsync(Environment.GetEnvironmentVariable("USER_API_URL"));
+        var response = await HttpClient.GetAsync(Environment.GetEnvironmentVariable("USER_API_SMALL_URL"));
 
         var content = await response.Content.ReadAsStringAsync();
         var users = JsonSerializer.Deserialize<List<User>>(content);

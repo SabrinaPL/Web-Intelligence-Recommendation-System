@@ -1,74 +1,85 @@
 ﻿@page "/"
-@using a1_recommendation_system.Models;
+@using a1_recommendation_system.Models
+@inject MovieService movieService
+@inject UserService userService
+@inject RatingService ratingService
+@inject IRecommendationCalculatorFactory RecommendationCalculatorFactory
+
 
 <EditForm Model="@recommendationRequest" OnValidSubmit="@FindRecommendations">
     <DataAnnotationsValidator />
     <ValidationSummary />
 
-    <div>
-        <label for="user">User: </label>
-        <InputSelect id="user" @bind-Value="@recommendationRequest.UserId">
+    <div class="form-group">
+        <label for="user">User:</label>
+        <InputSelect id="user" class="form-control" @bind-Value="@recommendationRequest.UserId">
             @foreach (var user in users)
             {
-                <option value="@user.UserId">@user.Name</option>
+                <option value="@user.Id.ToString()">@user.Name</option>
             }
         </InputSelect>
     </div>
 
-    <div>
-        <label for="similarity">Similarity: </label>
-        <InputSelect id="similarity" @bind-Value="@recommendationRequest.Similarity">
-            <option value="Euclidean">Euclidean</option>
-            <option value="Pearson">Pearson</option>
-            <!-- Add other similarity measures if any -->
+    <div class="form-group">
+        <label for="similarity">Similarity:</label>
+        <InputSelect id="similarity" class="form-control" @bind-Value="@recommendationRequest.SimilarityType">
+            @foreach (var similarityType in Enum.GetValues<SimilarityType>())
+            {
+                <option value="@similarityType.ToString()">@similarityType</option>
+            }
         </InputSelect>
     </div>
 
-    <button type="submit">Find recommended movies</button>
+    <div class="form-group">
+        <button type="submit" class="btn btn-primary">Find recommended movies</button>
+    </div>
 </EditForm>
 
 @if (recommendedMovies != null)
 {
     <table class="table">
-        <thead>
-            <tr>
-                <th>Movie</th>
-                <th>ID</th>
-                <th>Score</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var movie in recommendedMovies)
+    <thead>
+        <tr>
+            <th>Movie Title</th>
+            <th>Movie ID</th>
+            <th>Score</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var recommendation in recommendedMovies)
             {
                 <tr>
-                    <td>@movie.Movie</td>
-                    <td>@movie.ID</td>
-                    <td>@movie.Score</td>
+                    <td>@recommendation.MovieTitle</td>
+                    <td>@recommendation.MovieId</td>
+                    <td>@recommendation.Score</td>
                 </tr>
             }
         </tbody>
     </table>
 }
-
 @code {
-    private List<User> users; // Assume this is populated from your data source
-    private List<Movie> movies;
-    private List<Rating> ratings;
-    private RecommendationRequest recommendationRequest = new RecommendationRequest();
+    private List<User>? users; // Assume this is populated from your data source
+    private List<Movie>? movies;
+    private List<Rating>? ratings;
+    private RecommendationCalculator? recommendationCalculator;
+    private List<Recommendation>? redmmendedMovies;
 
     protected override async Task OnInitializedAsync()
     {
-        users = await UserService.GetUsersAsync();
+        users = await userService.GetAsync();
+        movies = await movieService.GetAsync();
+        ratings = await ratingService.GetAsync();
+        recommendationCalculator = await RecommendationCalculatorFactory.CreateAsync();
     }
 
     private async Task FindRecommendations()
     {
-        recommendedMovies = await RecommendationService.GetRecommendationsAsync(recommendationRequest);
+        redmmendedMovies = await recommendationCalculator.GetRecommendations();
     }
 
     public class RecommendationRequest
     {
         public int UserId { get; set; }
-        public string Similarity { get; set; }
+        public SimilarityType SimilarityType { get; set; }
     }
 }

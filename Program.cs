@@ -1,5 +1,6 @@
 
 using a1_recommendation_system.Services;
+using a1_recommendation_system.Utilities;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +11,9 @@ builder.Services.AddScoped<HttpClient>();
 builder.Services.AddScoped<MovieService>();
 builder.Services.AddScoped<RatingService>();
 builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<RecommendationCalculator>();
+builder.Services.AddScoped<IRecommendationCalculatorFactory, RecommendationCalculatorFactory>();
+
 
 var app = builder.Build();
 
