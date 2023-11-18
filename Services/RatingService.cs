@@ -3,7 +3,7 @@ using a1_recommendation_system.Models;
 
 namespace a1_recommendation_system.Services;
 
-public class RatingService
+public class RatingService : IRatingService
 {
     readonly HttpClient HttpClient;
     public RatingService(HttpClient httpClient)

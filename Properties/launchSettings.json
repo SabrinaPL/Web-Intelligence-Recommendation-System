@@ -17,8 +17,8 @@
       "RATING_API_URL": "https://retoolapi.dev/N84dWx/rating",
       "RATING_100_API_URL": "https://retoolapi.dev/H8NsbV/rating100",
       "MOVIE_API_SMALL_URL": "https://retoolapi.dev/Jrw65W/moviesmall",
-      "USER_API_SMALL_URL": "https://retoolapi.dev/N4leDA/usersmall",
-      "RATING_API_SMALL_URL": "https://retoolapi.dev/Za3jTM/ratingsmall",
+      "USER_API_SMALL_URL": "https://retoolapi.dev/iNjnnT/usersamll",
+      "RATING_API_SMALL_URL": "https://retoolapi.dev/Za3jTM/ratingsmall"
     }
   },
   "profiles": {
@@ -33,8 +33,8 @@
         "RATING_API_URL": "https://retoolapi.dev/N84dWx/rating",
         "RATING_100_API_URL": "https://retoolapi.dev/H8NsbV/rating100",
         "MOVIE_API_SMALL_URL": "https://retoolapi.dev/Jrw65W/moviesmall",
-        "USER_API_SMALL_URL": "https://retoolapi.dev/N4leDA/usersmall",
-        "RATING_API_SMALL_URL": "https://retoolapi.dev/Za3jTM/ratingsmall",
+        "USER_API_SMALL_URL": "https://retoolapi.dev/iNjnnT/usersamll",
+        "RATING_API_SMALL_URL": "https://retoolapi.dev/Za3jTM/ratingsmall"
       },
       "dotnetRunMessages": true
     },
@@ -49,8 +49,8 @@
         "RATING_API_URL": "https://retoolapi.dev/N84dWx/rating",
         "RATING_100_API_URL": "https://retoolapi.dev/H8NsbV/rating100",
         "MOVIE_API_SMALL_URL": "https://retoolapi.dev/Jrw65W/moviesmall",
-        "USER_API_SMALL_URL": "https://retoolapi.dev/N4leDA/usersmall",
-        "RATING_API_SMALL_URL": "https://retoolapi.dev/Za3jTM/ratingsmall",
+        "USER_API_SMALL_URL": "https://retoolapi.dev/iNjnnT/usersamll",
+        "RATING_API_SMALL_URL": "https://retoolapi.dev/Za3jTM/ratingsmall"
       },
       "dotnetRunMessages": true
     }

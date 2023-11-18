@@ -7,12 +7,12 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor();
-builder.Services.AddScoped<HttpClient>();
-builder.Services.AddScoped<MovieService>();
-builder.Services.AddScoped<RatingService>();
-builder.Services.AddScoped<UserService>();
-builder.Services.AddScoped<RecommendationCalculator>();
-builder.Services.AddScoped<IRecommendationCalculatorFactory, RecommendationCalculatorFactory>();
+builder.Services.AddTransient<HttpClient>();
+builder.Services.AddTransient<IMovieService, MovieService>();
+builder.Services.AddTransient<IRatingService, RatingService>();
+builder.Services.AddTransient<IUserService, UserService>();
+builder.Services.AddTransient<RecommendationCalculator>();
+builder.Services.AddTransient<IRecommendationCalculatorFactory, RecommendationCalculatorFactory>();
 
 
 var app = builder.Build();

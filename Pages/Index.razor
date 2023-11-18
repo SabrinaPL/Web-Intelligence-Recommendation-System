@@ -1,8 +1,8 @@
 ﻿@page "/"
 @using a1_recommendation_system.Models
-@inject MovieService movieService
-@inject UserService userService
-@inject RatingService ratingService
+@inject IMovieService movieService
+@inject IUserService userService
+@inject IRatingService ratingService
 @inject IRecommendationCalculatorFactory RecommendationCalculatorFactory
 
 
@@ -13,10 +13,11 @@
     <div class="form-group">
         <label for="user">User:</label>
         <InputSelect id="user" class="form-control" @bind-Value="@recommendationRequest.UserId">
-            @foreach (var user in users)
-            {
-                <option value="@user.Id.ToString()">@user.Name</option>
-            }
+            @if (users != null)
+                @foreach (var user in users)
+                {
+                    <option value="@user.Id.ToString()">@user.Name</option>
+                }
         </InputSelect>
     </div>
 
@@ -35,18 +36,18 @@
     </div>
 </EditForm>
 
-@if (recommendedMovies != null)
+@if (redmmendedMovies != null)
 {
     <table class="table">
     <thead>
         <tr>
             <th>Movie Title</th>
             <th>Movie ID</th>
-            <th>Score</th>
+            <th>Score</th>»
         </tr>
     </thead>
     <tbody>
-        @foreach (var recommendation in recommendedMovies)
+        @foreach (var recommendation in redmmendedMovies)
             {
                 <tr>
                     <td>@recommendation.MovieTitle</td>
@@ -58,28 +59,26 @@
     </table>
 }
 @code {
+
     private List<User>? users; // Assume this is populated from your data source
     private List<Movie>? movies;
     private List<Rating>? ratings;
-    private RecommendationCalculator? recommendationCalculator;
     private List<Recommendation>? redmmendedMovies;
+    private RecommendationRequest recommendationRequest = new RecommendationRequest();
+    private RecommendationCalculator? recommendationCalculator;
+    private IRecommendationCalculatorFactory? recommendationCalculatorFactory;
 
     protected override async Task OnInitializedAsync()
     {
         users = await userService.GetAsync();
         movies = await movieService.GetAsync();
         ratings = await ratingService.GetAsync();
-        recommendationCalculator = await RecommendationCalculatorFactory.CreateAsync();
+        recommendationCalculatorFactory = new RecommendationCalculatorFactory(userService, movieService, ratingService);
+        recommendationCalculator = await recommendationCalculatorFactory.CreateAsync();
     }
 
-    private async Task FindRecommendations()
+    private void FindRecommendations()
     {
-        redmmendedMovies = await recommendationCalculator.GetRecommendations();
-    }
-
-    public class RecommendationRequest
-    {
-        public int UserId { get; set; }
-        public SimilarityType SimilarityType { get; set; }
+        redmmendedMovies = recommendationCalculator?.GetRecommendations(recommendationRequest);
     }
 }
