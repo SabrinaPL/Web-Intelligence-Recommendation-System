@@ -89,9 +89,7 @@ public class RecommendationCalculator
                         {
                             double difference = double.Parse(targetRating?.RatingValue ?? "", CultureInfo.InvariantCulture) - double.Parse(rating?.RatingValue ?? "", CultureInfo.InvariantCulture);
                             sumSquares += Math.Pow(difference, 2);
-
                         }
-
                     }
                 }
                 // if (commonRatings == 0) continue; // No ratings in common, jump to next user
