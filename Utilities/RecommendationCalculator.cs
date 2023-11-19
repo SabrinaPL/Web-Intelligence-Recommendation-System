@@ -1,6 +1,6 @@
 ﻿namespace a1_recommendation_system.Utilities;
 using System;
-using System.Drawing;
+using System.Globalization;
 using a1_recommendation_system.Models;
 using a1_recommendation_system.Services;
 
@@ -36,75 +36,111 @@ public class RecommendationCalculator
     /// <param name="userId">The ID of the user for whom to generate recommendations.</param>
     /// <param name="model">The recommendation model to use.</param>
     /// <returns>A list of movie recommendations.</returns>
-    public List<Recommendation> GetRecommendations(RecommendationRequest model)
+    public async Task<List<Recommendation>> GetRecommendations(RecommendationRequest model)
     {
-        var userId = int.Parse(model.UserId ?? "");
+        var userId = model.UserId ?? "";
         var recommendationModel = model.SimilarityType.ToString();
+        await InitializeAsync();
         switch (recommendationModel)
         {
             case "Euclidean":
-                return CalculateEuclideanRecommendations(userId);
+                return await CalculateEuclideanRecommendations(userId);
             case "Pearson":
-                return CalculatePearsonRecommendations(userId);
+                return await CalculatePearsonRecommendations(userId);
             default:
                 throw new ArgumentException("Invalid recommendation model or userId.");
         }
     }
 
-    private List<Recommendation> CalculateEuclideanRecommendations(int userId)
+    private async Task<List<Recommendation>> CalculateEuclideanRecommendations(string userId)
     {
+
+        // Dictionary to hold user similarity scores
+        var userSimilarities = new Dictionary<string, double>();
+        // Dictionary to hold combined ratings based on similarity
+        var weightedRatings = new Dictionary<string, (double totalWeight, double scoreSum)>();
         var similarityScores = new List<Recommendation>();
         string movieId = "";
         string movieTitle = "";
 
+        // A list of ratings for the target user
+        var targetUserRatings = ratings?.Select(u => u).Distinct().Where(UserId => UserId != null && UserId.Equals(userId));
 
-        var targetUserRatings = ratings?.Where(r => r != null && r.UserId != null && r.UserId.Equals(userId)).ToList();
+        // A list of users that are not the target user
+        var otherUsersRatings = ratings?.Select(u => u).Distinct().Where(UserId => UserId != null && !UserId.Equals(userId));
 
-
-        var otherUsers = users?.Where(u => u != null && u.UserId != null && !u.UserId.Equals(userId)).ToList();
-
-        if (targetUserRatings != null && otherUsers != null)
-            // Compare target user ratings with every other user
-            foreach (var otherUser in otherUsers)
+        // Calculate similarity scores with other users
+        if (targetUserRatings != null && otherUsersRatings != null)
+        {
+            foreach (var otherUser in otherUsersRatings)
             {
                 double sumSquares = 0;
                 int commonRatings = 0;
 
-                var otherUserRatings = ratings?.Where(r => r.UserId == otherUser.UserId).ToList();
-
-                if (targetUserRatings != null && otherUserRatings != null)
+                // Calculate Euclidean distance score for each user
+                if (targetUserRatings != null && otherUsersRatings != null)
+                {
+                    // Compare target user ratings with every other user
                     foreach (var targetRating in targetUserRatings)
                     {
                         // Check if the other user has rated the same movie
-                        var rating = otherUserRatings?.FirstOrDefault(r => r != null && r.MovieId != null && r.MovieId.Equals(targetRating.MovieId));
+                        var rating = otherUsersRatings?.FirstOrDefault(r => r != null && r.MovieId != null && r.MovieId.Equals(targetRating.MovieId));
                         if (rating != null)
                         {
-                            sumSquares += Math.Pow(int.Parse(targetRating?.RatingValue ?? "") - int.Parse(rating?.RatingValue ?? ""), 2);
-                            commonRatings++;
+                            double difference = double.Parse(targetRating?.RatingValue ?? "", CultureInfo.InvariantCulture) - double.Parse(rating?.RatingValue ?? "", CultureInfo.InvariantCulture);
+                            sumSquares += Math.Pow(difference, 2);
 
-                            // Set movieId and movieTitle if not already set
-                            movieId = targetRating?.MovieId ?? "";
-                            movieTitle = movies?.FirstOrDefault(m => m != null && m.MovieId != null && m.MovieId.Equals(movieId))?.Title ?? "";
                         }
 
                     }
-
-                if (commonRatings == 0) continue; // No ratings in common, jump to next user
+                }
+                // if (commonRatings == 0) continue; // No ratings in common, jump to next user
 
                 double score = 1 / (1 + sumSquares);
-
-                similarityScores.Add(
-                    new Recommendation { MovieTitle = movieTitle, MovieId = movieId, Score = score }
-                    );
+                userSimilarities[otherUser.UserId ?? ""] = score;
             }
+        }
 
-        // Sort by similarity score descending (higher is more similar)
-        similarityScores.Sort((x, y) => y.Score.GetValueOrDefault().CompareTo(x.Score.GetValueOrDefault()));
+        // Aggregate ratings from other similar users
+        foreach (var otherUserId in userSimilarities.Keys)
+        {
+            var similarity = userSimilarities[otherUserId];
 
-        return new List<Recommendation>();
+            // Get ratings for other user
+            var otherUserRatings = ratings?.Where(r => r.UserId == otherUserId && !targetUserRatings.Any(tr => tr.MovieId == r.MovieId)).ToList();
+
+            foreach (var rating in otherUserRatings)
+            {
+                if (string.IsNullOrWhiteSpace(rating.MovieId)) continue;
+                weightedRatings[rating.MovieId] = (0, 0);
+
+                double score = double.Parse(rating?.RatingValue, CultureInfo.InvariantCulture);
+                weightedRatings[rating.MovieId] = (
+                    weightedRatings[rating.MovieId].totalWeight + similarity,
+                    weightedRatings[rating.MovieId].scoreSum + score * similarity
+                );
+            }
+        }
+
+        // Convert weighted ratings to recommendations
+        var recommendations = weightedRatings.Select(kvp =>
+        {
+            var movie = movies.FirstOrDefault(m => m.MovieId == kvp.Key);
+            return new Recommendation
+            {
+                MovieTitle = movie?.Title,
+                MovieId = movie?.MovieId,
+                Score = kvp.Value.scoreSum / kvp.Value.totalWeight
+            };
+        })
+        .Where(r => r.Score.HasValue && r.Score > 0) // Filter out non-rated movies
+        .OrderByDescending(r => r.Score)
+        .ToList();
+
+        return recommendations;
     }
 
-    private List<Recommendation> CalculatePearsonRecommendations(int userId)
+    private async Task<List<Recommendation>> CalculatePearsonRecommendations(string userId)
     {
 
 

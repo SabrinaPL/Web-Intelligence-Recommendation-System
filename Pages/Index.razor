@@ -77,8 +77,8 @@
         recommendationCalculator = await recommendationCalculatorFactory.CreateAsync();
     }
 
-    private void FindRecommendations()
+    private async Task FindRecommendations()
     {
-        redmmendedMovies = recommendationCalculator?.GetRecommendations(recommendationRequest);
+        redmmendedMovies = await recommendationCalculator?.GetRecommendations(recommendationRequest);
     }
 }

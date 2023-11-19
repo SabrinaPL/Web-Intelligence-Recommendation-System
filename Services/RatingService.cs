@@ -24,10 +24,11 @@ public class RatingService : IRatingService
         {
             var deserializedRatings = JsonSerializer.Deserialize<List<Rating>>(content);
 
-            if (deserializedRatings != null)
-            {
-                ratings.AddRange(deserializedRatings);
-            }
+            // TODO REMOVE IT
+            // if (deserializedRatings != null)
+            // {
+            //     ratings.AddRange(deserializedRatings);
+            // }
         }
         return ratings ?? new List<Rating>();
     }
