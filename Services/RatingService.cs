@@ -13,22 +13,26 @@ public class RatingService : IRatingService
 
     public async Task<List<Rating>> GetAsync()
     {
-        var response = await HttpClient.GetAsync(Environment.GetEnvironmentVariable("RATING_API_SMALL_URL"));
+        // TODO UNCOMMENT IT FOP SMALL DATASET
+        //var response = await HttpClient.GetAsync(Environment.GetEnvironmentVariable("RATING_API_SMALL_URL"));
+
+        // TODO COMMENT IT FOP SMALL DATASET
+        var response = await HttpClient.GetAsync(Environment.GetEnvironmentVariable("RATING_API_URL"));
 
         var content = await response.Content.ReadAsStringAsync();
         var ratings = JsonSerializer.Deserialize<List<Rating>>(content);
-
-        //response = await HttpClient.GetAsync(Environment.GetEnvironmentVariable("RATING_100_API_URL"));
+        // TODO COMMENT IT FOP SMALL DATASET
+        response = await HttpClient.GetAsync(Environment.GetEnvironmentVariable("RATING_100_API_URL"));
         content = await response.Content.ReadAsStringAsync();
         if (ratings != null)
         {
             var deserializedRatings = JsonSerializer.Deserialize<List<Rating>>(content);
 
-            // TODO REMOVE IT
-            // if (deserializedRatings != null)
-            // {
-            //     ratings.AddRange(deserializedRatings);
-            // }
+            // TODO COMMENT IT FOP SMALL DATASET
+            if (deserializedRatings != null)
+            {
+                ratings.AddRange(deserializedRatings);
+            }
         }
         return ratings ?? new List<Rating>();
     }

@@ -14,7 +14,11 @@ public class UserService : IUserService
     public async Task<List<User>> GetAsync()
     {
         var users = new List<User>();
-        var url = Environment.GetEnvironmentVariable("USER_API_SMALL_URL");
+        // TODO UNCOMMENT IT FOP SMALL DATASET
+        // var url = Environment.GetEnvironmentVariable("USER_API_SMALL_URL");
+
+        // TODO COMMENT IT FOP SMALL DATASET
+        var url = Environment.GetEnvironmentVariable("USER_API_URL");
         var response = await HttpClient.GetAsync(url);
 
 

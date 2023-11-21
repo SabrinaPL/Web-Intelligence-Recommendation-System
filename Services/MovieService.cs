@@ -14,7 +14,11 @@ public class MovieService : IMovieService
     public async Task<List<Movie>> GetAsync()
     {
         var movies = new List<Movie>();
-        var response = await HttpClient.GetAsync(Environment.GetEnvironmentVariable("MOVIE_API_SMALL_URL"));
+        // TODO UNCOMMENT IT FOP SMALL DATASET
+        //var response = await HttpClient.GetAsync(Environment.GetEnvironmentVariable("MOVIE_API_SMALL_URL"));
+
+        // TODO COMMENT IT FOP SMALL DATASET
+        var response = await HttpClient.GetAsync(Environment.GetEnvironmentVariable("MOVIE_API_URL"));
 
         if (response.IsSuccessStatusCode)
         {
