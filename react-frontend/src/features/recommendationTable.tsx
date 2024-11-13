@@ -30,15 +30,29 @@ export default function RecommendationTable({
   return (
     <div className="mt-5">
       <H2 text="Recommendations" className="border-b-0" />
-      {displayedRecommendations.length < resultsAmount && (
-        <div className="text-sm text-gray-500">
-          Only {displayedRecommendations.length} recommendations available in our dataset.
-        </div>
+      {type === "movies" && (
+        <>
+          {displayedRecommendations.length === 0 ? (
+            <div className="text-sm text-gray-500">
+              This user has seen all movies in our dataset. No recommendations
+              available.
+            </div>
+          ) : (
+            displayedRecommendations.length < resultsAmount && (
+              <div className="text-sm text-gray-500">
+                Only {displayedRecommendations.length} recommendations available
+                in our dataset.
+              </div>
+            )
+          )}
+        </>
       )}
       <Table className="w-[500px]">
         <TableHeader className="bg-accent">
           <TableRow>
-            <TableHead>{type === "users" ? "User Name" : "Movie Name"}</TableHead>
+            <TableHead>
+              {type === "users" ? "User Name" : "Movie Name"}
+            </TableHead>
             <TableHead>{type === "users" ? "User ID" : "Movie ID"}</TableHead>
             <TableHead>Score</TableHead>
           </TableRow>
