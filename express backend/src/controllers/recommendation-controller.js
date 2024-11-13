@@ -8,20 +8,34 @@ export class RecommendationController {
   }
 
   getMovieRecommendationsWithEuclidean = async (req, res, next) => {
-    await this.getMovieRecommendations(req, res, next, this.calculateEuclideanDistance);
-};
+    await this.getMovieRecommendations(
+      req,
+      res,
+      next,
+      this.calculateEuclideanDistance
+    );
+  };
 
-getMovieRecommendationsWithPearson = async (req, res, next) => {
-    await this.getMovieRecommendations(req, res, next, this.calculatePearsonCorrelation);
-};
+  getMovieRecommendationsWithPearson = async (req, res, next) => {
+    await this.getMovieRecommendations(
+      req,
+      res,
+      next,
+      this.calculatePearsonCorrelation
+    );
+  };
 
   getMovieRecommendations = async (req, res, next, similarityMethod) => {
     try {
       const { userId } = req.params;
-      const similarities = await this.getUserSimilaritiesToOtherUsers(userId, similarityMethod);
+      const similarities = await this.getUserSimilaritiesToOtherUsers(
+        userId,
+        similarityMethod
+      );
       const ratings = await this.ratingsController.getAllRatings();
+      const movies = await this.moviesController.getAllMovies();
+      const uniqueMovieIds = movies.map((movie) => movie.id);
 
-      const uniqueMovieIds = [...new Set(ratings.map((r) => r.movieId))];
       const targetUserRatedMovies = new Set(
         ratings.filter((r) => r.userId === userId).map((r) => r.movieId)
       );
@@ -48,7 +62,7 @@ getMovieRecommendationsWithPearson = async (req, res, next) => {
           if (otherUserRatingForMovie) {
             weightedSum +=
               otherUserRatingForMovie.rating * similarities[otherUserId];
-              
+
             similaritySum += similarities[otherUserId];
           }
         }
@@ -60,12 +74,10 @@ getMovieRecommendationsWithPearson = async (req, res, next) => {
           movieId,
           score: parseFloat((weightedSum / similaritySum).toFixed(4)),
         };
-
         recommendations.push(recommendation);
       }
 
       recommendations.sort((a, b) => b.score - a.score);
-
       res.status(200).json(recommendations);
     } catch (error) {
       next(error);
@@ -97,10 +109,6 @@ getMovieRecommendationsWithPearson = async (req, res, next) => {
 
         similarities[otherUserId] = distance;
       });
-
-      console.log("similarities", similarities);
-      
-
       return similarities;
     } catch (error) {
       console.error(error);
@@ -114,11 +122,12 @@ getMovieRecommendationsWithPearson = async (req, res, next) => {
     const user2RatingsMap = {}; // hash map to store the ratings of user2
     user2.forEach((rating2) => {
       // key: movieId, value: rating
-        user2RatingsMap[rating2.movieId] = rating2.rating;
+      user2RatingsMap[rating2.movieId] = rating2.rating;
     });
 
     user1.forEach((ratingUser1) => {
-      if (user2RatingsMap[ratingUser1.movieId]) { // if key in user2RatingsMap corresponds to a movieId in user1's ratings we have a common rated movie
+      if (user2RatingsMap[ratingUser1.movieId]) {
+        // if key in user2RatingsMap corresponds to a movieId in user1's ratings we have a common rated movie
         similarity += Math.pow(
           ratingUser1.rating - user2RatingsMap[ratingUser1.movieId],
           2
@@ -145,11 +154,11 @@ getMovieRecommendationsWithPearson = async (req, res, next) => {
     const user2RatingsMap = {}; // hash map to store the ratings of user2
     user2.forEach((rating2) => {
       // key: movieId, value: rating
-        user2RatingsMap[rating2.movieId] = rating2.rating;
+      user2RatingsMap[rating2.movieId] = rating2.rating;
     });
 
     user1.forEach((ratingUser1) => {
-      if (user2RatingsMap[ratingUser1.movieId]) { 
+      if (user2RatingsMap[ratingUser1.movieId]) {
         sum1 += ratingUser1.rating;
         sum2 += user2RatingsMap[ratingUser1.movieId];
         sum1Sq += Math.pow(ratingUser1.rating, 2);
@@ -165,13 +174,14 @@ getMovieRecommendationsWithPearson = async (req, res, next) => {
 
     const num = pSum - (sum1 * sum2) / numberOfRatingsInCommon;
     const den = Math.sqrt(
-      (sum1Sq - Math.pow(sum1, 2) / numberOfRatingsInCommon) * (sum2Sq - Math.pow(sum2, 2) / numberOfRatingsInCommon)
+      (sum1Sq - Math.pow(sum1, 2) / numberOfRatingsInCommon) *
+        (sum2Sq - Math.pow(sum2, 2) / numberOfRatingsInCommon)
     );
 
-    const result =  num / den;
+    const result = num / den;
     if (result < 0) {
-      return 0;  // don't include negative correlations
+      return 0; // don't include negative correlations
     }
     return result;
-  }
+  };
 }
