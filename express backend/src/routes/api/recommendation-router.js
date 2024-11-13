@@ -5,6 +5,10 @@ import { RecommendationController } from '../../controllers/recommendation-contr
 export const recommendationRouter = express.Router();
 const controller = new RecommendationController();
 
-recommendationRouter.get('/euclidean/:userId', controller.getMovieRecommendationsWithEuclidean);
+recommendationRouter.get('/movies/euclidean/:userId', controller.getMovieRecommendationsWithEuclidean);
 
-recommendationRouter.get('/pearson/:userId', controller.getMovieRecommendationsWithPearson);
+recommendationRouter.get('/movies/pearson/:userId', controller.getMovieRecommendationsWithPearson);
+
+recommendationRouter.get('/users/euclidean/:userId', controller.getUserSimilaritiesToOtherUsersWithEuclidean);
+
+recommendationRouter.get('/users/pearson/:userId', controller.getUserSimilaritiesToOtherUsersWithPearson);

@@ -25,6 +25,32 @@ export class RecommendationController {
     );
   };
 
+  getUserSimilaritiesToOtherUsersWithEuclidean = async (req, res, next) => {
+    const { userId } = req.params;
+    const similarities = await this.getUserSimilaritiesToOtherUsers(
+      userId,
+      this.calculateEuclideanDistance
+    );
+    // Sort the values of the similarities object
+    const sortedSimilarities = Object.fromEntries(
+      Object.entries(similarities).sort(([, a], [, b]) => b - a)
+    );
+    res.status(200).json(sortedSimilarities);
+  };
+
+  getUserSimilaritiesToOtherUsersWithPearson = async (req, res, next) => {
+    const { userId } = req.params;
+    const similarities = await this.getUserSimilaritiesToOtherUsers(
+      userId,
+      this.calculatePearsonCorrelation
+    );
+    
+    const sortedSimilarities = Object.fromEntries(
+      Object.entries(similarities).sort(([, a], [, b]) => b - a)
+    );
+    res.status(200).json(sortedSimilarities);
+  };
+
   getMovieRecommendations = async (req, res, next, similarityMethod) => {
     try {
       const { userId } = req.params;
