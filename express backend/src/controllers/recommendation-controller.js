@@ -56,13 +56,11 @@ export class RecommendationController {
       const recommendations = [];
 
       for (const otherUserId of Object.keys(similarities)) {
-        if (similarities[otherUserId] > 0) {
-          recommendations.push({
-            id: otherUserId,
-            name: await this.usersController.getUsernameById(otherUserId),
-            score: similarities[otherUserId].toFixed(4),
-          });
-        }
+        recommendations.push({
+          id: otherUserId,
+          name: await this.usersController.getUsernameById(otherUserId),
+          score: similarities[otherUserId].toFixed(4),
+        });
       }
       recommendations.sort((a, b) => b.score - a.score);
       console.log(recommendations);
