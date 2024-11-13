@@ -17,11 +17,12 @@ function App() {
   const [similarity, setSimilarity] = useState<string>("");
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
   const [resultsAmount, setResultsAmount] = useState<number>(0);
+  const [confirmedResultsAmount, setConfirmedResultsAmount] = useState<number>(0);
   const [showTable, setShowTable] = useState<boolean>(false);
 
   const handleSelectUser = (id: string) => {
     setUserID(id);
-    setRecommendations([]); // Clear recommendations when user changes
+    setRecommendations([]); // Clear recommendations when user changes 
     setShowTable(false); // Hide table when user changes
   };
 
@@ -36,6 +37,7 @@ function App() {
       );
       const data = await response.json();
       setRecommendations(data);
+      setConfirmedResultsAmount(resultsAmount);
       setShowTable(true);
     } else if (similarity === "pearson") {
       console.log("Pearson similarity not implemented");
@@ -62,7 +64,7 @@ function App() {
       {showTable && (
         <RecommendationTable
           recommendations={recommendations}
-          resultsAmount={resultsAmount}
+          resultsAmount={confirmedResultsAmount} // Pass the confirmed results amount to the table from the button action
         />
       )}
     </>
