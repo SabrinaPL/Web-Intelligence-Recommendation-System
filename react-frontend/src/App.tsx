@@ -26,6 +26,7 @@ function App() {
     setUserID(id);
     setRecommendations([]); // Clear recommendations when user changes 
     setShowTable(false); // Hide table when user changes
+    setShowNotImplemented(false); // Hide not implemented message when user changes
   };
 
   const handleSelectSimilarity = async (value: string) => {

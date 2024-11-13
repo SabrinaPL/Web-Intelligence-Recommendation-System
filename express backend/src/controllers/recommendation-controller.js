@@ -7,10 +7,18 @@ export class RecommendationController {
     this.moviesController = new MovieController();
   }
 
-  getMovieRecommendations = async (req, res, next) => {
+  getMovieRecommendationsWithEuclidean = async (req, res, next) => {
+    await this.getMovieRecommendations(req, res, next, this.calculateEuclideanDistance);
+};
+
+getMovieRecommendationsWithPearson = async (req, res, next) => {
+    await this.getMovieRecommendations(req, res, next, this.calculatePearsonCorrelation);
+};
+
+  getMovieRecommendations = async (req, res, next, similarityMethod) => {
     try {
       const { userId } = req.params;
-      const similarities = await this.getUserSimilaritiesToOtherUsers(userId);
+      const similarities = await this.getUserSimilaritiesToOtherUsers(userId, similarityMethod);
       const ratings = await this.ratingsController.getAllRatings();
 
       const uniqueMovieIds = [...new Set(ratings.map((r) => r.movieId))];
@@ -40,6 +48,7 @@ export class RecommendationController {
           if (otherUserRatingForMovie) {
             weightedSum +=
               otherUserRatingForMovie.rating * similarities[otherUserId];
+              
             similaritySum += similarities[otherUserId];
           }
         }
@@ -63,7 +72,7 @@ export class RecommendationController {
     }
   };
 
-  getUserSimilaritiesToOtherUsers = async (userId) => {
+  getUserSimilaritiesToOtherUsers = async (userId, cb) => {
     try {
       const ratings = await this.ratingsController.getAllRatings();
 
@@ -84,13 +93,13 @@ export class RecommendationController {
         const otherUserRatings = otherUsersRatings.filter(
           (rating) => rating.userId === otherUserId
         );
-        const distance = this.calculateEuclideanDistance(
-          targetUserRatings,
-          otherUserRatings
-        );
+        const distance = cb(targetUserRatings, otherUserRatings);
 
         similarities[otherUserId] = distance;
       });
+
+      console.log("similarities", similarities);
+      
 
       return similarities;
     } catch (error) {
@@ -124,4 +133,45 @@ export class RecommendationController {
     const invertedScore = 1 / (1 + similarity);
     return invertedScore;
   };
+
+  calculatePearsonCorrelation = (user1, user2) => {
+    let sum1 = 0;
+    let sum2 = 0;
+    let sum1Sq = 0;
+    let sum2Sq = 0;
+    let pSum = 0;
+    let numberOfRatingsInCommon = 0;
+
+    const user2RatingsMap = {}; // hash map to store the ratings of user2
+    user2.forEach((rating2) => {
+      // key: movieId, value: rating
+        user2RatingsMap[rating2.movieId] = rating2.rating;
+    });
+
+    user1.forEach((ratingUser1) => {
+      if (user2RatingsMap[ratingUser1.movieId]) { 
+        sum1 += ratingUser1.rating;
+        sum2 += user2RatingsMap[ratingUser1.movieId];
+        sum1Sq += Math.pow(ratingUser1.rating, 2);
+        sum2Sq += Math.pow(user2RatingsMap[ratingUser1.movieId], 2);
+        pSum += ratingUser1.rating * user2RatingsMap[ratingUser1.movieId];
+        numberOfRatingsInCommon++;
+      }
+    });
+
+    if (numberOfRatingsInCommon === 0) {
+      return 0;
+    }
+
+    const num = pSum - (sum1 * sum2) / numberOfRatingsInCommon;
+    const den = Math.sqrt(
+      (sum1Sq - Math.pow(sum1, 2) / numberOfRatingsInCommon) * (sum2Sq - Math.pow(sum2, 2) / numberOfRatingsInCommon)
+    );
+
+    const result =  num / den;
+    if (result < 0) {
+      return 0;  // don't include negative correlations
+    }
+    return result;
+  }
 }
