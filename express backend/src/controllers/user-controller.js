@@ -3,8 +3,8 @@ import { datasetPath } from "../../config.js";
 
 export class UserController {
 
-  // Gets all users by reading the data from the users.csv file. Sends the users as a JSON response with id and name.
-  getAllUsers = async (req, res, next) => {
+  // Helper function to read users from the users.csv file.
+  readUsersFromFile = async () => {
     const users = [];
     const filePath = datasetPath + "/users.csv";
 
@@ -17,9 +17,26 @@ export class UserController {
         users.push({ id, name });
       }
 
+      return users;
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  // API endpoint to get all users
+  getAllUsers = async (req, res, next) => {
+    try {
+      const users = await this.readUsersFromFile();
       res.status(200).json(users);
     } catch (error) {
       next(error);
     }
   };
+
+  getUsernameById = async (userId) => {
+    const users = await this.readUsersFromFile();
+    const user = users.find((user) => user.id === userId);
+    return user.name;
+  }
+
 }

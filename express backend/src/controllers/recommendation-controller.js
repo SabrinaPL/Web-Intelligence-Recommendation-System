@@ -1,11 +1,31 @@
 import { RatingsController } from "./ratings-controller.js";
 import { MovieController } from "./movie-controller.js";
+import { UserController } from "./user-controller.js";
 
 export class RecommendationController {
   constructor() {
     this.ratingsController = new RatingsController();
     this.moviesController = new MovieController();
+    this.usersController = new UserController();
   }
+
+  getUsersRecommendationsWithEuclidean = async (req, res, next) => {
+    await this.getUsersRecommendations(
+      req,
+      res,
+      next,
+      this.calculateEuclideanDistance
+    );
+  };
+
+  getUsersRecommendationsWithPearson = async (req, res, next) => {
+    await this.getUsersRecommendations(
+      req,
+      res,
+      next,
+      this.calculatePearsonCorrelation
+    );
+  };
 
   getMovieRecommendationsWithEuclidean = async (req, res, next) => {
     await this.getMovieRecommendations(
@@ -25,30 +45,31 @@ export class RecommendationController {
     );
   };
 
-  getUserSimilaritiesToOtherUsersWithEuclidean = async (req, res, next) => {
-    const { userId } = req.params;
-    const similarities = await this.getUserSimilaritiesToOtherUsers(
-      userId,
-      this.calculateEuclideanDistance
-    );
-    // Sort the values of the similarities object
-    const sortedSimilarities = Object.fromEntries(
-      Object.entries(similarities).sort(([, a], [, b]) => b - a)
-    );
-    res.status(200).json(sortedSimilarities);
-  };
+  getUsersRecommendations = async (req, res, next, similarityMethod) => {
+    try {
+      const { userId } = req.params;
+      const similarities = await this.getUserSimilaritiesToOtherUsers(
+        userId,
+        similarityMethod
+      );
 
-  getUserSimilaritiesToOtherUsersWithPearson = async (req, res, next) => {
-    const { userId } = req.params;
-    const similarities = await this.getUserSimilaritiesToOtherUsers(
-      userId,
-      this.calculatePearsonCorrelation
-    );
-    
-    const sortedSimilarities = Object.fromEntries(
-      Object.entries(similarities).sort(([, a], [, b]) => b - a)
-    );
-    res.status(200).json(sortedSimilarities);
+      const recommendations = [];
+
+      for (const otherUserId of Object.keys(similarities)) {
+        if (similarities[otherUserId] > 0) {
+          recommendations.push({
+            id: otherUserId,
+            name: await this.usersController.getUsernameById(otherUserId),
+            score: similarities[otherUserId].toFixed(4),
+          });
+        }
+      }
+      recommendations.sort((a, b) => b.score - a.score);
+      console.log(recommendations);
+      res.status(200).json(recommendations);
+    } catch (error) {
+      next(error);
+    }
   };
 
   getMovieRecommendations = async (req, res, next, similarityMethod) => {
@@ -96,8 +117,8 @@ export class RecommendationController {
         const movieName = await this.moviesController.getMovieName(movieId);
 
         const recommendation = {
-          movieName,
-          movieId,
+          name: movieName,
+          id: movieId,
           score: parseFloat((weightedSum / similaritySum).toFixed(4)),
         };
         recommendations.push(recommendation);
@@ -201,7 +222,7 @@ export class RecommendationController {
     const num = pSum - (sum1 * sum2) / numberOfRatingsInCommon;
     const den = Math.sqrt(
       (sum1Sq - Math.pow(sum1, 2) / numberOfRatingsInCommon) *
-        (sum2Sq - Math.pow(sum2, 2) / numberOfRatingsInCommon)
+      (sum2Sq - Math.pow(sum2, 2) / numberOfRatingsInCommon)
     );
 
     const result = num / den;

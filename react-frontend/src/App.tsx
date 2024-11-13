@@ -7,8 +7,8 @@ import { H1 } from "@/components/typography/h1";
 import ResultsAmountInput from "./features/resultsAmountInput";
 
 interface Recommendation {
-  movieName: string;
-  movieId: string;
+  name: string;
+  id: string;
   score: string;
 }
 
@@ -20,6 +20,7 @@ function App() {
     useState<number>(0);
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
   const [showTable, setShowTable] = useState<boolean>(false);
+  const [recommendationType, setRecommendationType] = useState<"users" | "movies">("users");
 
   const handleSelectUser = (id: string) => {
     setUserID(id);
@@ -31,18 +32,40 @@ function App() {
     setSimilarity(value);
   };
 
-  const handleGetRecommendations = async () => {
+  const handleGetUsersRecommendations = async () => {
+    setRecommendationType("users");
     if (similarity === "euclidean") {
       const response = await fetch(
-        `http://localhost:3000/recommendations/euclidean/${userID}`
+        `http://localhost:3000/recommendations/users/euclidean/${userID}`
+      );
+      const data = await response.json();
+      setRecommendations(data);
+      setShowTable(true);
+    } else if (similarity === "pearson") {
+      const response = await fetch(
+        `http://localhost:3000/recommendations/users/pearson/${userID}`
       );
       const data = await response.json();
       setRecommendations(data);
       setConfirmedResultsAmount(resultsAmount);
       setShowTable(true);
+    }
+  };
+
+  const handleGetMoviesRecommendations = async () => {
+    setRecommendationType("movies");
+    if (similarity === "euclidean") {
+      const response = await fetch(
+        `http://localhost:3000/recommendations/movies/euclidean/${userID}`
+      );
+      const data = await response.json();
+
+      setRecommendations(data);
+      setConfirmedResultsAmount(resultsAmount);
+      setShowTable(true);
     } else if (similarity === "pearson") {
       const response = await fetch(
-        `http://localhost:3000/recommendations/pearson/${userID}`
+        `http://localhost:3000/recommendations/movies/pearson/${userID}`
       );
       const data = await response.json();
       setRecommendations(data);
@@ -62,16 +85,23 @@ function App() {
         <UserSelect onSelectUser={handleSelectUser} />
         <SimilaritySelect onSelectSimilarity={handleSelectSimilarity} />
         <ResultsAmountInput onAmountChange={handleAmountChange} />
-        <div className="mt-auto">
-          <RecommendationsButton
-            onGetRecommendations={handleGetRecommendations}
-          />
-        </div>
       </div>
+        <div className="flex mt-4 gap-4">
+          <RecommendationsButton
+            onGetRecommendations={handleGetUsersRecommendations}
+            text={"Find top matching users"}
+          />
+          <RecommendationsButton
+            onGetRecommendations={handleGetMoviesRecommendations}
+            text={"Find recommended movies"}
+          />
+
+        </div>
       {showTable && (
         <RecommendationTable
           recommendations={recommendations}
           resultsAmount={confirmedResultsAmount} // Pass the confirmed results amount to the table from the button action
+          type={recommendationType}
         />
       )}
     </>
