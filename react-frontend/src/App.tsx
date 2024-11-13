@@ -4,6 +4,7 @@ import RecommendationTable from "./features/recommendationTable";
 import SimilaritySelect from "./features/similaritySelect";
 import UserSelect from "./features/userSelect";
 import { H1 } from "@/components/typography/h1";
+import ResultsAmountInput from "./features/resultsAmountInput";
 
 interface Recommendation {
   movieName: string;
@@ -15,10 +16,13 @@ function App() {
   const [userID, setUserID] = useState<string>("");
   const [similarity, setSimilarity] = useState<string>("");
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
+  const [resultsAmount, setResultsAmount] = useState<number>(0);
+  const [showTable, setShowTable] = useState<boolean>(false);
 
   const handleSelectUser = (id: string) => {
     setUserID(id);
     setRecommendations([]); // Clear recommendations when user changes
+    setShowTable(false); // Hide table when user changes
   };
 
   const handleSelectSimilarity = async (value: string) => {
@@ -32,9 +36,14 @@ function App() {
       );
       const data = await response.json();
       setRecommendations(data);
+      setShowTable(true);
     } else if (similarity === "pearson") {
       console.log("Pearson similarity not implemented");
     }
+  };
+
+  const handleAmountChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setResultsAmount(parseInt(event.target.value));
   };
 
   return (
@@ -43,13 +52,19 @@ function App() {
       <div className="flex items-center gap-5">
         <UserSelect onSelectUser={handleSelectUser} />
         <SimilaritySelect onSelectSimilarity={handleSelectSimilarity} />
+        <ResultsAmountInput onAmountChange={handleAmountChange} />
         <div className="mt-auto">
           <RecommendationsButton
             onGetRecommendations={handleGetRecommendations}
           />
         </div>
       </div>
-      <RecommendationTable recommendations={recommendations} />
+      {showTable && (
+        <RecommendationTable
+          recommendations={recommendations}
+          resultsAmount={resultsAmount}
+        />
+      )}
     </>
   );
 }
