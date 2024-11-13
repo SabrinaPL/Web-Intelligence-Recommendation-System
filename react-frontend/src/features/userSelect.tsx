@@ -37,7 +37,7 @@ export default function UserSelect({ onSelectUser }: UserSelectProps) {
 
   useEffect(() => {
     getUsers();
-  }, []); // Pass in users as a dependency to re-fetch users when users state changes (when I change the dataset)
+  }, []);
 
   return (
     <div className="">

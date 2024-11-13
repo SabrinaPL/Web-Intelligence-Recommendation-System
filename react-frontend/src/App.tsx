@@ -15,10 +15,12 @@ interface Recommendation {
 function App() {
   const [userID, setUserID] = useState<string>("");
   const [similarity, setSimilarity] = useState<string>("");
-  const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
   const [resultsAmount, setResultsAmount] = useState<number>(0);
   const [confirmedResultsAmount, setConfirmedResultsAmount] = useState<number>(0);
+  const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
   const [showTable, setShowTable] = useState<boolean>(false);
+
+  const [showNotImplemented, setShowNotImplemented] = useState<boolean>(false);
 
   const handleSelectUser = (id: string) => {
     setUserID(id);
@@ -40,7 +42,7 @@ function App() {
       setConfirmedResultsAmount(resultsAmount);
       setShowTable(true);
     } else if (similarity === "pearson") {
-      console.log("Pearson similarity not implemented");
+      setShowNotImplemented(true);
     }
   };
 
@@ -66,6 +68,12 @@ function App() {
           recommendations={recommendations}
           resultsAmount={confirmedResultsAmount} // Pass the confirmed results amount to the table from the button action
         />
+      )}
+
+      {showNotImplemented && (
+        <div className="text-red-500 mt-5">
+          Pearson similarity not implemented.
+        </div>
       )}
 
     
