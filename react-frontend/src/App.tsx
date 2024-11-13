@@ -50,8 +50,8 @@ function App() {
 
   return (
     <>
-      <H1 text="Get movie recomendations for users" />
-      <div className="flex items-center gap-5">
+      <H1 text="Movie recomendations for users" className="mb-4" />
+      <div className="flex items-center gap-4">
         <UserSelect onSelectUser={handleSelectUser} />
         <SimilaritySelect onSelectSimilarity={handleSelectSimilarity} />
         <ResultsAmountInput onAmountChange={handleAmountChange} />
@@ -67,6 +67,8 @@ function App() {
           resultsAmount={confirmedResultsAmount} // Pass the confirmed results amount to the table from the button action
         />
       )}
+
+    
     </>
   );
 }

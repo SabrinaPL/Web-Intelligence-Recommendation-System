@@ -1,4 +1,13 @@
-import { Small } from "@/components/typography/small";
+import { H2 } from "@/components/typography/h2";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+
 
 interface Recommendation {
   movieName: string;
@@ -16,19 +25,30 @@ export default function RecommendationTable({ recommendations, resultsAmount }: 
 
   return (
     <div className="mt-5">
-      <Small text="Recommendations" />
-      <div className="flex flex-col gap-1">
-        {displayedRecommendations.length < resultsAmount && (
+      <H2 text="Recommendations" className="border-b-0" />
+      {displayedRecommendations.length < resultsAmount && (
           <div className="text-sm text-gray-500">
             Only {displayedRecommendations.length} recommendations available in our dataset.
           </div>
         )}
-        {displayedRecommendations.map((recommendation: Recommendation) => (
-          <div key={recommendation.movieId}>
-            {recommendation.movieName} - {recommendation.movieId} - {recommendation.score}
-          </div>
-        ))}
-      </div>
+        <Table className="w-[500px]">
+          <TableHeader className="bg-accent">
+            <TableRow>
+              <TableHead>Movie name</TableHead>
+              <TableHead>Movie ID</TableHead>
+              <TableHead>Score</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {displayedRecommendations.map((recommendation: Recommendation) => (
+              <TableRow key={recommendation.movieId}>
+                <TableCell>{recommendation.movieName}</TableCell>
+                <TableCell>{recommendation.movieId}</TableCell>
+                <TableCell>{recommendation.score}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
     </div>
   );
 }
