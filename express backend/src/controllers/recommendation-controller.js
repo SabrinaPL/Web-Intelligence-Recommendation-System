@@ -1,0 +1,127 @@
+import { RatingsController } from "./ratings-controller.js";
+import { MovieController } from "./movie-controller.js";
+
+export class RecommendationController {
+  constructor() {
+    this.ratingsController = new RatingsController();
+    this.moviesController = new MovieController();
+  }
+
+  getMovieRecommendations = async (req, res, next) => {
+    try {
+      const { userId } = req.params;
+      const similarities = await this.getUserSimilaritiesToOtherUsers(userId);
+      const ratings = await this.ratingsController.getAllRatings();
+
+      const uniqueMovieIds = [...new Set(ratings.map((r) => r.movieId))];
+      const targetUserRatedMovies = new Set(
+        ratings.filter((r) => r.userId === userId).map((r) => r.movieId)
+      );
+
+      const moviesNotSeenByTargetUser = uniqueMovieIds.filter(
+        (movieId) => !targetUserRatedMovies.has(movieId)
+      );
+
+      const recommendations = [];
+
+      for (const movieId of moviesNotSeenByTargetUser) {
+        let weightedSum = 0;
+        let similaritySum = 0;
+
+        for (const otherUserId of Object.keys(similarities)) {
+          const otherUserRatings = ratings.filter(
+            (rating) => rating.userId === otherUserId
+          );
+
+          const otherUserRatingForMovie = otherUserRatings.find(
+            (rating) => rating.movieId === movieId
+          );
+
+          if (otherUserRatingForMovie) {
+            weightedSum +=
+              otherUserRatingForMovie.rating * similarities[otherUserId];
+            similaritySum += similarities[otherUserId];
+          }
+        }
+
+        const movieName = await this.moviesController.getMovieName(movieId);
+
+        const recommendation = {
+          movieName,
+          movieId,
+          score: parseFloat((weightedSum / similaritySum).toFixed(4)),
+        };
+
+        recommendations.push(recommendation);
+      }
+
+      recommendations.sort((a, b) => b.score - a.score);
+
+      res.status(200).json(recommendations);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getUserSimilaritiesToOtherUsers = async (userId) => {
+    try {
+      const ratings = await this.ratingsController.getAllRatings();
+
+      const targetUserRatings = ratings.filter(
+        (rating) => rating.userId === userId
+      );
+
+      const otherUsersRatings = ratings.filter(
+        (rating) => rating.userId !== userId
+      );
+
+      const similarities = {};
+      const uniqueOtherUsers = [
+        ...new Set(otherUsersRatings.map((r) => r.userId)),
+      ];
+
+      uniqueOtherUsers.forEach((otherUserId) => {
+        const otherUserRatings = otherUsersRatings.filter(
+          (rating) => rating.userId === otherUserId
+        );
+        const distance = this.calculateEuclideanDistance(
+          targetUserRatings,
+          otherUserRatings
+        );
+
+        similarities[otherUserId] = distance;
+      });
+
+      return similarities;
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  calculateEuclideanDistance = (user1, user2) => {
+    let similarity = 0;
+    let commonRatings = 0;
+
+    const user2RatingsMap = {}; // hash map to store the ratings of user2
+    user2.forEach((rating2) => {
+      // key: movieId, value: rating
+        user2RatingsMap[rating2.movieId] = rating2.rating;
+    });
+
+    user1.forEach((ratingUser1) => {
+      if (user2RatingsMap[ratingUser1.movieId]) { // if key in user2RatingsMap corresponds to a movieId in user1's ratings we have a common rated movie
+        similarity += Math.pow(
+          ratingUser1.rating - user2RatingsMap[ratingUser1.movieId],
+          2
+        );
+        commonRatings++;
+      }
+    });
+
+    if (commonRatings === 0) {
+      return 0;
+    }
+    const invertedScore = 1 / (1 + similarity);
+    return invertedScore;
+  };
+}
