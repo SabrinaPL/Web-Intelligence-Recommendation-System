@@ -47,26 +47,28 @@ export default function RecommendationTable({
           )}
         </>
       )}
-      <Table className="w-[500px]">
-        <TableHeader className="bg-accent">
-          <TableRow>
-            <TableHead>
-              {type === "users" ? "User Name" : "Movie Name"}
-            </TableHead>
-            <TableHead>{type === "users" ? "User ID" : "Movie ID"}</TableHead>
-            <TableHead>Score</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {displayedRecommendations.map((recommendation: Recommendation) => (
-            <TableRow key={recommendation.id}>
-              <TableCell>{recommendation.name}</TableCell>
-              <TableCell>{recommendation.id}</TableCell>
-              <TableCell>{recommendation.score}</TableCell>
+      {displayedRecommendations.length > 0 && (
+        <Table className="w-[500px]">
+          <TableHeader className="bg-accent">
+            <TableRow>
+              <TableHead>
+                {type === "users" ? "User Name" : "Movie Name"}
+              </TableHead>
+              <TableHead>{type === "users" ? "User ID" : "Movie ID"}</TableHead>
+              <TableHead>Score</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {displayedRecommendations.map((recommendation: Recommendation) => (
+              <TableRow key={recommendation.id}>
+                <TableCell>{recommendation.name}</TableCell>
+                <TableCell>{recommendation.id}</TableCell>
+                <TableCell>{recommendation.score}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
     </div>
   );
 }
