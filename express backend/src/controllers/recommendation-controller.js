@@ -77,6 +77,12 @@ export class RecommendationController {
         userId,
         similarityMethod
       );
+
+      // Filter out users with a similarity score <= 0 for movie recommendations
+      const filteredSimilarities = Object.fromEntries(
+        Object.entries(similarities).filter(([_, score]) => score > 0)
+      );
+
       const ratings = await this.ratingsController.getAllRatings();
       const movies = await this.moviesController.getAllMovies();
       const uniqueMovieIds = movies.map((movie) => movie.id);
@@ -95,7 +101,7 @@ export class RecommendationController {
         let weightedSum = 0;
         let similaritySum = 0;
 
-        for (const otherUserId of Object.keys(similarities)) {
+        for (const otherUserId of Object.keys(filteredSimilarities)) {
           const otherUserRatings = ratings.filter(
             (rating) => rating.userId === otherUserId
           );
@@ -224,9 +230,6 @@ export class RecommendationController {
     );
 
     const result = num / den;
-    if (result < 0) {
-      return 0; // don't include negative correlations
-    }
     return result;
   };
 }
