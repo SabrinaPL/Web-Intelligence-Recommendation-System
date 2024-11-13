@@ -78,8 +78,7 @@ export class RecommendationController {
         similarityMethod
       );
 
-      // Filter out users with a similarity score <= 0 for movie recommendations
-      const filteredSimilarities = Object.fromEntries(
+      const positiveSimilarities = Object.fromEntries(
         Object.entries(similarities).filter(([_, score]) => score > 0)
       );
 
@@ -101,7 +100,7 @@ export class RecommendationController {
         let weightedSum = 0;
         let similaritySum = 0;
 
-        for (const otherUserId of Object.keys(filteredSimilarities)) {
+        for (const otherUserId of Object.keys(positiveSimilarities)) {
           const otherUserRatings = ratings.filter(
             (rating) => rating.userId === otherUserId
           );
