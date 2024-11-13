@@ -83,13 +83,12 @@ export class RecommendationController {
       );
 
       const ratings = await this.ratingsController.getAllRatings();
-      const movies = await this.moviesController.getAllMovies();
-      const uniqueMovieIds = movies.map((movie) => movie.id);
-
       const targetUserRatedMovies = new Set(
         ratings.filter((r) => r.userId === userId).map((r) => r.movieId)
       );
-
+      
+      const movies = await this.moviesController.getAllMovies();
+      const uniqueMovieIds = movies.map((movie) => movie.id);
       const moviesNotSeenByTargetUser = uniqueMovieIds.filter(
         (movieId) => !targetUserRatedMovies.has(movieId)
       );

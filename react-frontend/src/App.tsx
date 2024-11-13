@@ -32,45 +32,41 @@ function App() {
     setSimilarity(value);
   };
 
+  const handleEndpoint = async (similarity: string, type: string) => {
+    const response = await fetch(
+      `http://localhost:3000/recommendations/${type}/${similarity}/${userID}`
+    );
+    const data = await response.json();
+    setRecommendations(data);
+    setConfirmedResultsAmount(resultsAmount);
+    setShowTable(true);
+  }
+
   const handleGetUsersRecommendations = async () => {
     setRecommendationType("users");
-    if (similarity === "euclidean") {
-      const response = await fetch(
-        `http://localhost:3000/recommendations/users/euclidean/${userID}`
-      );
-      const data = await response.json();
-      setRecommendations(data);
-      setShowTable(true);
-    } else if (similarity === "pearson") {
-      const response = await fetch(
-        `http://localhost:3000/recommendations/users/pearson/${userID}`
-      );
-      const data = await response.json();
-      setRecommendations(data);
-      setConfirmedResultsAmount(resultsAmount);
-      setShowTable(true);
+    switch (similarity) {
+      case "euclidean":
+        handleEndpoint("euclidean", "users");
+        break;
+      case "pearson":
+        handleEndpoint("pearson", "users");
+        break;
+      default:
+        break;
     }
   };
 
   const handleGetMoviesRecommendations = async () => {
     setRecommendationType("movies");
-    if (similarity === "euclidean") {
-      const response = await fetch(
-        `http://localhost:3000/recommendations/movies/euclidean/${userID}`
-      );
-      const data = await response.json();
-
-      setRecommendations(data);
-      setConfirmedResultsAmount(resultsAmount);
-      setShowTable(true);
-    } else if (similarity === "pearson") {
-      const response = await fetch(
-        `http://localhost:3000/recommendations/movies/pearson/${userID}`
-      );
-      const data = await response.json();
-      setRecommendations(data);
-      setConfirmedResultsAmount(resultsAmount);
-      setShowTable(true);
+    switch (similarity) {
+      case "euclidean":
+        handleEndpoint("euclidean", "movies");
+        break;
+      case "pearson":
+        handleEndpoint("pearson", "movies");
+        break;
+      default:
+        break;
     }
   };
 
@@ -80,7 +76,7 @@ function App() {
 
   return (
     <>
-      <H1 text="Movie recomendations for users" className="mb-4" />
+      <H1 text="Movie recomendation database" className="mb-4" />
       <div className="flex items-center gap-4">
         <UserSelect onSelectUser={handleSelectUser} />
         <SimilaritySelect onSelectSimilarity={handleSelectSimilarity} />

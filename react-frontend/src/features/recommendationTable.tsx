@@ -1,4 +1,4 @@
-import { H2 } from "@/components/typography/h2";
+import { H4 } from "@/components/typography/h4";
 import {
   Table,
   TableBody,
@@ -29,7 +29,7 @@ export default function RecommendationTable({
 
   return (
     <div className="mt-5">
-      <H2 text="Recommendations" className="border-b-0" />
+      <H4 text="Recommendations" className="border-b-0" />
       {type === "movies" && (
         <>
           {displayedRecommendations.length === 0 ? (
@@ -40,8 +40,8 @@ export default function RecommendationTable({
           ) : (
             displayedRecommendations.length < resultsAmount && (
               <div className="text-sm text-gray-500">
-                Only {displayedRecommendations.length} recommendations available
-                in our dataset.
+                Only {displayedRecommendations.length} movie available
+                in our dataset that the user has not seen.
               </div>
             )
           )}
