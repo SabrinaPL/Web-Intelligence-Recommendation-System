@@ -37,7 +37,6 @@ function App() {
       `http://localhost:3000/recommendations/${type}/${similarity}/${userID}`
     );
     const data = await response.json();
-    console.log(data);
     setRecommendations(data);
     setConfirmedResultsAmount(resultsAmount);
     setShowTable(true);
@@ -74,7 +73,6 @@ function App() {
   const handleGetMoviesRecommendationsItemBased = async () => {
     const response = await fetch(`http://localhost:3000/recommendations/movies/item-based/${userID}`);
     const data = await response.json();
-    console.log(data);
     setRecommendationType("movies");
     setRecommendations(data);
     setConfirmedResultsAmount(resultsAmount);

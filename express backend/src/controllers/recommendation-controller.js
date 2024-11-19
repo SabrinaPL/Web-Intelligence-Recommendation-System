@@ -224,7 +224,7 @@ export class RecommendationController {
     const num = pSum - (sum1 * sum2) / numberOfRatingsInCommon;
     const den = Math.sqrt(
       (sum1Sq - Math.pow(sum1, 2) / numberOfRatingsInCommon) *
-      (sum2Sq - Math.pow(sum2, 2) / numberOfRatingsInCommon)
+        (sum2Sq - Math.pow(sum2, 2) / numberOfRatingsInCommon)
     );
 
     const result = num / den;
@@ -302,9 +302,13 @@ export class RecommendationController {
 
       const ratings = await this.ratingsController.getAllRatings();
 
-      const moviesSeenByUser = ratings.filter((rating) => rating.userId === userId).map((rating) => rating.movieId);
+      const moviesSeenByUser = ratings
+        .filter((rating) => rating.userId === userId)
+        .map((rating) => rating.movieId);
 
-      const moviesNotSeenByUser = movies.filter((movie) => !moviesSeenByUser.includes(movie.id)).map((movie) => movie.id);
+      const moviesNotSeenByUser = movies
+        .filter((movie) => !moviesSeenByUser.includes(movie.id))
+        .map((movie) => movie.id);
 
       // find the similar movies for each movie not seen by the user
       const similarMovies = {};
@@ -325,7 +329,9 @@ export class RecommendationController {
           // if the movies the user has seen include the similar movie we calculated
           if (moviesSeenByUser.includes(otherMovieId)) {
             // we find the rating the user gave to the similar movie
-            const rating = ratings.find((r) => r.userId === userId && r.movieId === otherMovieId);
+            const rating = ratings.find(
+              (r) => r.userId === userId && r.movieId === otherMovieId
+            );
             weightedSum += rating.rating * similarity;
             similaritySum += similarity;
           }
@@ -340,14 +346,13 @@ export class RecommendationController {
         });
       }
 
-      const sortedRecommendations = recommendations.sort((a, b) => b.score - a.score);
+      const sortedRecommendations = recommendations.sort(
+        (a, b) => b.score - a.score
+      );
 
       res.status(200).json(sortedRecommendations);
     } catch (error) {
       next(error);
     }
-
   };
 }
-
-
