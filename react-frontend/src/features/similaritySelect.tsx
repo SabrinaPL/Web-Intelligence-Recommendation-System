@@ -14,7 +14,7 @@ interface SimilaritySelectProps {
 }
 
 export default function SimilaritySelect({
-  onSelectSimilarity
+  onSelectSimilarity,
 }: SimilaritySelectProps) {
   return (
     <div className="">
@@ -26,8 +26,9 @@ export default function SimilaritySelect({
         <SelectContent>
           <SelectGroup>
             <SelectItem value={"euclidean"}>Euclidean</SelectItem>
-
             <SelectItem value={"pearson"}>Pearson</SelectItem>
+
+            
           </SelectGroup>
         </SelectContent>
       </Select>

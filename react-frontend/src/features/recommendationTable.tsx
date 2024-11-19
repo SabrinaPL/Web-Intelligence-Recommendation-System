@@ -1,4 +1,5 @@
 import { H4 } from "@/components/typography/h4";
+import { Small } from "@/components/typography/small";
 import {
   Table,
   TableBody,
@@ -17,13 +18,15 @@ interface Recommendation {
 interface RecommendationTableProps {
   recommendations: Recommendation[];
   resultsAmount: number;
-  type: "users" | "movies"; // New prop to distinguish type
+  type: "users" | "movies";
+  isItemBased: boolean;
 }
 
 export default function RecommendationTable({
   recommendations,
   resultsAmount,
   type,
+  isItemBased,
 }: RecommendationTableProps) {
   const displayedRecommendations = recommendations.slice(0, resultsAmount);
 
@@ -33,19 +36,26 @@ export default function RecommendationTable({
       {type === "movies" && (
         <>
           {displayedRecommendations.length === 0 ? (
-            <div className="text-sm text-gray-500">
-              This user has seen all movies in our dataset. No recommendations
-              available.
-            </div>
+            <Small
+              className=" text-gray-500"
+              text="This user has seen all movies in our dataset. No recommendations
+              available."
+            />
           ) : (
             displayedRecommendations.length < resultsAmount && (
-              <div className="text-sm text-gray-500">
-                Only {displayedRecommendations.length} movie available
-                in our dataset that the user has not seen.
-              </div>
+              <Small
+                className=" text-gray-500"
+                text={`Only ${displayedRecommendations.length} movie available in our dataset that the user has not seen.`}
+              />
             )
           )}
         </>
+      )}
+
+      {isItemBased && (
+        <div>
+          <Small text="Item-based not implemented for Pearson, only using Euclidean measure." className="text-red-500" />
+        </div>
       )}
       {displayedRecommendations.length > 0 && (
         <Table className="w-[500px]">
