@@ -12,3 +12,5 @@ recommendationRouter.get('/users/pearson/:userId', controller.getUsersRecommenda
 recommendationRouter.get('/movies/euclidean/:userId', controller.getMovieRecommendationsWithEuclidean);
 
 recommendationRouter.get('/movies/pearson/:userId', controller.getMovieRecommendationsWithPearson);
+
+recommendationRouter.get('/movies/item-based/:userId', controller.getMovieRecommendationsWithItemBased);

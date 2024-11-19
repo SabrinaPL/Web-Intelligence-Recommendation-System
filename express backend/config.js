@@ -1,1 +1,1 @@
-export const datasetPath = "./data/large";
+export const datasetPath = "./data/example";

@@ -126,7 +126,6 @@ export class RecommendationController {
       }
 
       recommendations.sort((a, b) => b.score - a.score);
-      console.log(recommendations);
       res.status(200).json(recommendations);
     } catch (error) {
       next(error);
@@ -224,7 +223,7 @@ export class RecommendationController {
     const num = pSum - (sum1 * sum2) / numberOfRatingsInCommon;
     const den = Math.sqrt(
       (sum1Sq - Math.pow(sum1, 2) / numberOfRatingsInCommon) *
-        (sum2Sq - Math.pow(sum2, 2) / numberOfRatingsInCommon)
+      (sum2Sq - Math.pow(sum2, 2) / numberOfRatingsInCommon)
     );
 
     const result = num / den;
@@ -250,14 +249,14 @@ export class RecommendationController {
   calculateEuclideanDistanceTransposed = (movie1, movie2) => {
     let similarity = 0;
     let commonRatings = 0;
-  
+
     for (const userId in movie1) {
       if (movie2[userId] !== undefined) {
         similarity += Math.pow(movie1[userId] - movie2[userId], 2);
         commonRatings++;
       }
     }
-  
+
     if (commonRatings === 0) {
       return 0;
     }
@@ -289,55 +288,58 @@ export class RecommendationController {
       const sortedSimilarities = Object.entries(similarities).sort(
         ([_, a], [__, b]) => b - a
       );
-      console.log('matching movies for movie', movieId, sortedSimilarities);
       return sortedSimilarities;
     } catch (error) {
       console.error(error);
     }
   };
 
-  findMatchingMoviesForUserItemBased = async (userId) => {
-    const movies = await this.moviesController.getAllMovies();
-    console.log(movies);
+  getMovieRecommendationsWithItemBased = async (res, req, next) => {
+    try {
 
-    const ratings = await this.ratingsController.getAllRatings();
+      const { userId } = req.params;
+      const movies = await this.moviesController.getAllMovies();
 
-    const moviesSeenByUser = ratings.filter((rating) => rating.userId === userId).map((rating) => rating.movieId);
-    console.log('movies seen by user', moviesSeenByUser);
+      const ratings = await this.ratingsController.getAllRatings();
 
-    const moviesNotSeenByUser = movies.filter((movie) => !moviesSeenByUser.includes(movie.id)).map((movie) => movie.id);
+      const moviesSeenByUser = ratings.filter((rating) => rating.userId === userId).map((rating) => rating.movieId);
 
-    console.log('movies not seen by user', moviesNotSeenByUser);
-    
-    // find the similar movies for each movie not seen by the user
-    const similarMovies = {};
-    for (const movieId of moviesNotSeenByUser) {
-      const matchingMovies = await this.findMatchingMoviesForMovie(movieId);
-      similarMovies[movieId] = matchingMovies;
-    }
-    console.log('similar movies', similarMovies);
+      const moviesNotSeenByUser = movies.filter((movie) => !moviesSeenByUser.includes(movie.id)).map((movie) => movie.id);
 
-    // for the movies the user has not seen... fill in the similarity with the movies the user has seen
-    const recommendations = {};
-    for (const movieId of moviesNotSeenByUser) {
-      const similarMoviesForMovie = similarMovies[movieId];
-      let weightedSum = 0;
-      let similaritySum = 0;
-
-      for (const [otherMovieId, similarity] of similarMoviesForMovie) {
-        if (moviesSeenByUser.includes(otherMovieId)) {
-          const rating = ratings.find((r) => r.userId === userId && r.movieId === otherMovieId);
-          weightedSum += rating.rating * similarity;
-          similaritySum += similarity;
-        }
+      // find the similar movies for each movie not seen by the user
+      const similarMovies = {};
+      for (const movieId of moviesNotSeenByUser) {
+        const matchingMovies = await this.findMatchingMoviesForMovie(movieId);
+        similarMovies[movieId] = matchingMovies;
       }
 
-      recommendations[movieId] = weightedSum / similaritySum;
+      // for the movies the user has not seen... fill in the similarity with the movies the user has seen
+      const recommendations = {};
+      for (const movieId of moviesNotSeenByUser) {
+        // Array of [movieId, similarity]
+        const similarMoviesForMovie = similarMovies[movieId];
+        let weightedSum = 0;
+        let similaritySum = 0;
+
+        for (const [otherMovieId, similarity] of similarMoviesForMovie) {
+          // if the movies the user has seen include the similar movie we calculated
+          if (moviesSeenByUser.includes(otherMovieId)) {
+            // we find the rating the user gave to the similar movie
+            const rating = ratings.find((r) => r.userId === userId && r.movieId === otherMovieId);
+            weightedSum += rating.rating * similarity;
+            similaritySum += similarity;
+          }
+        }
+
+        recommendations[movieId] = weightedSum / similaritySum;
+      }
+
+      const sortedRecommendations = Object.entries(recommendations).sort(([_movieIdA, scoreA], [_movieIdB, scoreB]) => scoreB - scoreA);
+
+      res.status(200).json(sortedRecommendations);
+    } catch (error) {
+      next(error);
     }
-
-    const sortedRecommendations = Object.entries(recommendations).sort(([_movieIdA, scoreA], [_movieIdB, scoreB]) => scoreB - scoreA);
-
-    console.log('recommendations', sortedRecommendations);
 
   };
 }
