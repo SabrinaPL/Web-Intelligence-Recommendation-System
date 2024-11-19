@@ -231,6 +231,40 @@ export class RecommendationController {
     return result;
   };
 
+  transposeRatings = async () => {
+    // Transpose the dataset to have movies as rows and users as columns
+    const ratings = await this.ratingsController.getAllRatings();
+    const transposedRatings = {};
+
+    ratings.forEach((rating) => {
+      // Create a key for each movieId and store the ratings for each user
+      if (!transposedRatings[rating.movieId]) {
+        transposedRatings[rating.movieId] = {};
+      }
+      // Add the userId as a key and the rating as the value for each movieId
+      transposedRatings[rating.movieId][rating.userId] = rating.rating;
+    });
+    return transposedRatings;
+  };
+
+  calculateEuclideanDistanceTransposed = (movie1, movie2) => {
+    let similarity = 0;
+    let commonRatings = 0;
+  
+    for (const userId in movie1) {
+      if (movie2[userId] !== undefined) {
+        similarity += Math.pow(movie1[userId] - movie2[userId], 2);
+        commonRatings++;
+      }
+    }
+  
+    if (commonRatings === 0) {
+      return 0;
+    }
+    const invertedScore = 1 / (1 + similarity);
+    return invertedScore;
+  };
+
   findMatchingMoviesForMovie = async (movieId) => {
     try {
       const transposedRatings = await this.transposeRatings();
@@ -255,47 +289,56 @@ export class RecommendationController {
       const sortedSimilarities = Object.entries(similarities).sort(
         ([_, a], [__, b]) => b - a
       );
-      console.log('the sorted similarities are:', sortedSimilarities);
+      console.log('matching movies for movie', movieId, sortedSimilarities);
       return sortedSimilarities;
     } catch (error) {
       console.error(error);
     }
   };
 
-  transposeRatings = async () => {
-    // Transpose the dataset to have movies as rows and users as columns
+  findMatchingMoviesForUserItemBased = async (userId) => {
+    const movies = await this.moviesController.getAllMovies();
+    console.log(movies);
+
     const ratings = await this.ratingsController.getAllRatings();
-    console.log(ratings);
-    const transposedRatings = {};
 
-    ratings.forEach((rating) => {
-      // Create a key for each movieId and store the ratings for each user
-      if (!transposedRatings[rating.movieId]) {
-        transposedRatings[rating.movieId] = {};
-      }
-      // Add the userId as a key and the rating as the value for each movieId
-      transposedRatings[rating.movieId][rating.userId] = rating.rating;
-    });
-    console.log(transposedRatings);
-    return transposedRatings;
-  };
+    const moviesSeenByUser = ratings.filter((rating) => rating.userId === userId).map((rating) => rating.movieId);
+    console.log('movies seen by user', moviesSeenByUser);
 
-  calculateEuclideanDistanceTransposed = (movie1, movie2) => {
-    let similarity = 0;
-    let commonRatings = 0;
-  
-    for (const userId in movie1) {
-      if (movie2[userId] !== undefined) {
-        similarity += Math.pow(movie1[userId] - movie2[userId], 2);
-        commonRatings++;
+    const moviesNotSeenByUser = movies.filter((movie) => !moviesSeenByUser.includes(movie.id)).map((movie) => movie.id);
+
+    console.log('movies not seen by user', moviesNotSeenByUser);
+    
+    // find the similar movies for each movie not seen by the user
+    const similarMovies = {};
+    for (const movieId of moviesNotSeenByUser) {
+      const matchingMovies = await this.findMatchingMoviesForMovie(movieId);
+      similarMovies[movieId] = matchingMovies;
+    }
+    console.log('similar movies', similarMovies);
+
+    // for the movies the user has not seen... fill in the similarity with the movies the user has seen
+    const recommendations = {};
+    for (const movieId of moviesNotSeenByUser) {
+      const similarMoviesForMovie = similarMovies[movieId];
+      let weightedSum = 0;
+      let similaritySum = 0;
+
+      for (const [otherMovieId, similarity] of similarMoviesForMovie) {
+        if (moviesSeenByUser.includes(otherMovieId)) {
+          const rating = ratings.find((r) => r.userId === userId && r.movieId === otherMovieId);
+          weightedSum += rating.rating * similarity;
+          similaritySum += similarity;
+        }
       }
+
+      recommendations[movieId] = weightedSum / similaritySum;
     }
-  
-    if (commonRatings === 0) {
-      return 0;
-    }
-    const invertedScore = 1 / (1 + similarity);
-    return invertedScore;
+
+    const sortedRecommendations = Object.entries(recommendations).sort(([_movieIdA, scoreA], [_movieIdB, scoreB]) => scoreB - scoreA);
+
+    console.log('recommendations', sortedRecommendations);
+
   };
 }
 

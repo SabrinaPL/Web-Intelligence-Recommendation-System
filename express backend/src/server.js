@@ -19,6 +19,7 @@ try {
 
   const recommendationController = new RecommendationController();
   recommendationController.findMatchingMoviesForMovie('4');
+  recommendationController.findMatchingMoviesForUserItemBased('1');
 
   // Parse requests of the content type application/json before the routes are registered.
   app.use(express.json())
