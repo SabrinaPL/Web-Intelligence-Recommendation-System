@@ -72,6 +72,7 @@ export class RecommendationController {
   getMovieRecommendations = async (req, res, next, similarityMethod) => {
     try {
       const { userId } = req.params;
+      
       const similarities = await this.getUserSimilaritiesToOtherUsers(
         userId,
         similarityMethod
@@ -294,9 +295,8 @@ export class RecommendationController {
     }
   };
 
-  getMovieRecommendationsWithItemBased = async (res, req, next) => {
+  getMovieRecommendationsWithItemBased = async (req, res, next) => {
     try {
-
       const { userId } = req.params;
       const movies = await this.moviesController.getAllMovies();
 

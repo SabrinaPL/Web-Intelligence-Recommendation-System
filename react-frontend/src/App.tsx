@@ -70,6 +70,17 @@ function App() {
     }
   };
 
+  const handleGetMoviesRecommendationsItemBased = async () => {
+    const response = await fetch(`http://localhost:3000/recommendations/movies/item-based/${userID}`);
+    const data = await response.json();
+    console.log(data);
+    setRecommendationType("movies");
+    setRecommendations(data);
+    setConfirmedResultsAmount(resultsAmount);
+    setShowTable(true);
+
+  }
+
   const handleAmountChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setResultsAmount(parseInt(event.target.value));
   };
@@ -93,7 +104,7 @@ function App() {
           />
 
           <RecommendationsButton
-            onGetRecommendations={handleGetMoviesRecommendations}
+            onGetRecommendations={handleGetMoviesRecommendationsItemBased}
             text={"Find recommendations, item-based"}  
           />
 
