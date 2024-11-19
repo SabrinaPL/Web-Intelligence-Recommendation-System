@@ -37,6 +37,7 @@ function App() {
       `http://localhost:3000/recommendations/${type}/${similarity}/${userID}`
     );
     const data = await response.json();
+    console.log(data);
     setRecommendations(data);
     setConfirmedResultsAmount(resultsAmount);
     setShowTable(true);
@@ -78,7 +79,6 @@ function App() {
     setRecommendations(data);
     setConfirmedResultsAmount(resultsAmount);
     setShowTable(true);
-
   }
 
   const handleAmountChange = (event: React.ChangeEvent<HTMLInputElement>) => {

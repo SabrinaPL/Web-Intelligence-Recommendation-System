@@ -72,7 +72,7 @@ export class RecommendationController {
   getMovieRecommendations = async (req, res, next, similarityMethod) => {
     try {
       const { userId } = req.params;
-      
+
       const similarities = await this.getUserSimilaritiesToOtherUsers(
         userId,
         similarityMethod
@@ -314,7 +314,7 @@ export class RecommendationController {
       }
 
       // for the movies the user has not seen... fill in the similarity with the movies the user has seen
-      const recommendations = {};
+      const recommendations = [];
       for (const movieId of moviesNotSeenByUser) {
         // Array of [movieId, similarity]
         const similarMoviesForMovie = similarMovies[movieId];
@@ -331,10 +331,16 @@ export class RecommendationController {
           }
         }
 
-        recommendations[movieId] = weightedSum / similaritySum;
+        const movieName = await this.moviesController.getMovieName(movieId);
+
+        recommendations.push({
+          name: movieName,
+          id: movieId,
+          score: parseFloat((weightedSum / similaritySum).toFixed(4)),
+        });
       }
 
-      const sortedRecommendations = Object.entries(recommendations).sort(([_movieIdA, scoreA], [_movieIdB, scoreB]) => scoreB - scoreA);
+      const sortedRecommendations = recommendations.sort((a, b) => b.score - a.score);
 
       res.status(200).json(sortedRecommendations);
     } catch (error) {
