@@ -76,7 +76,7 @@ function App() {
 
   return (
     <>
-      <H1 text="Movie recomendation database" className="mb-4" />
+      <H1 text="Recommendation system" className="mb-4" />
       <div className="flex items-center gap-4">
         <UserSelect onSelectUser={handleSelectUser} />
         <SimilaritySelect onSelectSimilarity={handleSelectSimilarity} />
@@ -90,6 +90,11 @@ function App() {
           <RecommendationsButton
             onGetRecommendations={handleGetMoviesRecommendations}
             text={"Find recommended movies"}
+          />
+
+          <RecommendationsButton
+            onGetRecommendations={handleGetMoviesRecommendations}
+            text={"Find recommendations, item-based"}  
           />
 
         </div>

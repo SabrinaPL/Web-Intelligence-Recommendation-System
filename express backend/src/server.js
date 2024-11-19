@@ -10,13 +10,16 @@ import logger from 'morgan'
 import helmet from 'helmet'
 import { router } from './routes/router.js'
 import dotenv from 'dotenv'
+import  { RecommendationController } from './controllers/recommendation-controller.js'
 
 try {
   dotenv.config()
 
   const app = express()
 
-  
+  const recommendationController = new RecommendationController();
+  recommendationController.findMatchingMoviesForMovie('4');
+
   // Parse requests of the content type application/json before the routes are registered.
   app.use(express.json())
   
