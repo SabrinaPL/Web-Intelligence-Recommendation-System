@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from src.services.recommendation_service import RecommendationService
+# from src.services.recommendation_service import RecommendationService
 
 recommendation_blueprint = Blueprint("recommendations", __name__)
 # service = RecommendationService()  # load CSV on startup
