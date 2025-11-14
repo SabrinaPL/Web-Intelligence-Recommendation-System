@@ -8,7 +8,7 @@ def read_csv(users_file, movies_file, ratings_file):
     
     if not all(f.strip() for f in files):
         raise ValueError("File paths cannot be empty")
-   
+
     try: 
         # Load movies
         movies = {}
