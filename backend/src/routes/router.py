@@ -1,5 +1,5 @@
 from flask import Blueprint, jsonify
-from .api.v1.router import v1_blueprint
+from src.routes.api.v1.router import v1_blueprint
 
 # Create the main router Blueprint
 main_blueprint = Blueprint('main', __name__)

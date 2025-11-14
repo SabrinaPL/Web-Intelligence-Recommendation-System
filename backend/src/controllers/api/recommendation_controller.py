@@ -1,8 +1,24 @@
-from flask import Blueprint, request, jsonify
-# from src.services.recommendation_service import RecommendationService
+from flask import request, jsonify
 
-recommendation_blueprint = Blueprint("recommendations", __name__)
-# service = RecommendationService()
+class RecommendationController:
+    def __init__(self, recommendation_service):
+        self.recommendation_service = recommendation_service
 
-# @recommendation_blueprint.route("/recommendations")
-# def recommendations():
+    def get_recommendations(self):
+        try:
+            # Read query params
+            username = request.args.get("name")
+
+            # Validate required params
+            if not username:
+                return jsonify({"error": "Query parameter 'name' is required"}), 400
+
+            result = self.recommendation_service.get_recommendations_for_user(
+                username
+                # TODO: add param to choose algorithm?
+            )
+
+            return jsonify(result), 200
+        
+        except Exception as e:
+            return jsonify({"error": str(e)}), 500

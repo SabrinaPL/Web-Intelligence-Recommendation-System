@@ -1,4 +1,5 @@
-from flask import Blueprint, request, jsonify
+# from flask import request, jsonify
 
-# @recommendation_blueprint.route("/similar-users")
-# def similar_users():
+class SimilarityController:
+    def __init__(self, similarity_service):
+        self.similarity_service = similarity_service

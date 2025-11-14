@@ -32,3 +32,8 @@ backend/src/data/movies_small
 
 # .env
 .env
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
