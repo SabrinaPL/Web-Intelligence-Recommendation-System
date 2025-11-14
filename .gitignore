@@ -25,3 +25,10 @@ dist-ssr
 
 # venv
 ./backend/venv
+
+# data
+backend/src/data/movies_large
+backend/src/data/movies_small
+
+# .env
+.env
