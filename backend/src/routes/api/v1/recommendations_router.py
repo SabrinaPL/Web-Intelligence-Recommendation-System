@@ -7,3 +7,5 @@ def create_recommendations_blueprint(controller):
     @recommendation_blueprint.route('/recommendations', methods=['GET'])
     def get_recommendations_for_user():
         return controller.get_recommendations_for_user()
+    
+    return recommendation_blueprint

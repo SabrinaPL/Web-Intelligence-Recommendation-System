@@ -4,7 +4,7 @@ class RecommendationController:
     def __init__(self, recommendation_service):
         self.recommendation_service = recommendation_service
 
-    def get_recommendations(self):
+    def get_recommendations_for_user(self):
         try:
             # Read query params
             username = request.args.get("name")
@@ -17,6 +17,8 @@ class RecommendationController:
                 username
                 # TODO: add param to choose algorithm?
             )
+            
+            print(result)
 
             return jsonify(result), 200
         
