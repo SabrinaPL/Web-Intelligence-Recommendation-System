@@ -31,12 +31,14 @@ def read_csv(users_file, movies_file, ratings_file):
         
             for row in reader:
                 user_id = int(row[0])
-                username = row[1]
-                users[user_id] = username
+                user_name = row[1]
+                users[user_id] = user_name
+                
+        # Here I decided to structure the data in ratings by user and by movie, to simplify later similarity computation        
+        ratings_by_user = {user_id: {} for user_id in users.keys()}
+        ratings_by_movie = {movie_id: {} for movie_id in movies.keys()}
             
         # Load ratings
-        data = {username: {} for username in users.values()}
-    
         with open(ratings_file, newline="", encoding="utf-8") as f:
             reader = csv.reader(f, delimiter=";")
             next(reader)
@@ -45,11 +47,22 @@ def read_csv(users_file, movies_file, ratings_file):
                 user_id = int(row[0])
                 movie_id = int(row[1])
                 rating = float(row[2])
-                username = users[user_id]
-                movie_title = movies[movie_id]
-                data[username][movie_title] = rating
-            
-        return data
+
+                ratings_by_user[user_id][movie_id] = rating    
+                ratings_by_movie[movie_id][user_id] = rating
+                
+        print('ratings by user:')
+        print(ratings_by_user)
+        print('ratings by movie:')
+        print(ratings_by_movie)
+        
+        print(movies[1])
+        print(ratings_by_movie[1])
+        print(users[1])
+        print(users[3])
+        print(users[7])
+                
+        return users, movies, ratings_by_user, ratings_by_movie
     
     except Exception as e:
         raise RuntimeError(f"Failed to read CSV files: {e}")

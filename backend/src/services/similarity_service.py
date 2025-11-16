@@ -4,4 +4,4 @@ class SimilarityService:
         self.algorithm_service = algorithm_service
 
     def get_similar_users_by_username(self):
-        print(self.movies_data)
+        print('test')
