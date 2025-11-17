@@ -50,18 +50,7 @@ def read_csv(users_file, movies_file, ratings_file):
 
                 ratings_by_user[user_id][movie_id] = rating    
                 ratings_by_movie[movie_id][user_id] = rating
-                
-        print('ratings by user:')
-        print(ratings_by_user)
-        print('ratings by movie:')
-        print(ratings_by_movie)
-        
-        print(movies[1])
-        print(ratings_by_movie[1])
-        print(users[1])
-        print(users[3])
-        print(users[7])
-                
+                  
         return users, movies, ratings_by_user, ratings_by_movie
     
     except Exception as e:

@@ -7,14 +7,16 @@ class RecommendationController:
     def get_recommendations_for_user(self):
         try:
             # Read query params
-            target_user_id = request.args.get("user_id")
-
+            user_id = request.args.get("user_id")
+            
             # Validate required params
-            if not id:
+            if user_id is None:
                 return jsonify({"error": "Query parameter 'user_id' is required"}), 400
+            
+            user_id = int(user_id)
 
             result = self.recommendation_service.get_recommendations_for_user(
-                target_user_id
+                user_id
                 # TODO: add param to choose algorithm?
             )
             
