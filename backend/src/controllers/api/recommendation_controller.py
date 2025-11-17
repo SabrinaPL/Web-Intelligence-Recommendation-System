@@ -17,12 +17,14 @@ class RecommendationController:
             
             user_id = int(user_id)
 
-            result = self.similarity_service.get_similar_users(
+            similar_users = self.similarity_service.get_similar_users(
                 user_id,
                 algorithm
             )
             
-            return jsonify(result), 200
+            movie_recommendations = self.recommendation_service.get_recommendations_for_user(user_id, similar_users)
+            
+            # return jsonify(result), 200
         
         except Exception as e:
             return jsonify({"error": str(e)}), 500

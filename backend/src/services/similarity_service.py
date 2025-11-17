@@ -39,15 +39,13 @@ class SimilarityService:
             
         sorted_similarity_list = sorted(similarities.items(), key=lambda x: x[1], reverse=True) # Here I sort the similarity scores in descending order
             
-        top_three_similar_users = sorted_similarity_list[:3]
-     
         result = [
             {
                 "user_id": user_id,
                 "name": self.users[user_id],
                 "similarity": score
             }
-            for user_id, score in top_three_similar_users
+            for user_id, score in sorted_similarity_list
         ]
 
         return result
