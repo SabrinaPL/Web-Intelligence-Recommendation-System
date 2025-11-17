@@ -1,5 +1,6 @@
 class SimilarityService:
     def __init__(self, movies_data, algorithm_service):
+        self.users = movies_data[0]
         self.ratings_by_user = movies_data[2]
         self.algorithm_service = algorithm_service
 
@@ -28,6 +29,22 @@ class SimilarityService:
                 other_user_ratings
             )
             
-            similarities[other_user_id] = similarity
-
-        return similarities
+            similarities[other_user_id] = round(similarity, 4) # I round the score to 4 decimal points
+            
+            sorted_similarity_list = sorted(similarities.items(), key=lambda x: x[1], reverse=True) # Here I sort the similarity scores in descending order
+            
+            top_three_similar_users = sorted_similarity_list[:3]
+            users = self.users
+            
+            result = [
+                {
+                    "user_id": user_id,
+                    "name": users[user_id],
+                    "similarity": score
+                }
+                for user_id, score in top_three_similar_users
+            ]
+            
+            print(result)
+            
+        return result
