@@ -5,7 +5,7 @@ def create_similarity_blueprint(controller):
     similarity_blueprint = Blueprint('similarity', __name__)
 
     @similarity_blueprint.route('/similarity', methods=['GET'])
-    def get_similar_users_by_username():
-        return controller.get_similar_users_by_username()
+    def get_similar_users():
+        return controller.get_similar_users()
     
     return similarity_blueprint

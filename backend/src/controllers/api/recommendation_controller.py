@@ -1,8 +1,9 @@
 from flask import request, jsonify
 
 class RecommendationController:
-    def __init__(self, recommendation_service):
+    def __init__(self, recommendation_service, similarity_service):
         self.recommendation_service = recommendation_service
+        self.similarity_service = similarity_service
 
     def get_recommendations_for_user(self):
         try:
@@ -15,7 +16,7 @@ class RecommendationController:
             
             user_id = int(user_id)
 
-            result = self.recommendation_service.get_recommendations_for_user(
+            result = self.similarity_service.get_similar_users(
                 user_id
                 # TODO: add param to choose algorithm?
             )
