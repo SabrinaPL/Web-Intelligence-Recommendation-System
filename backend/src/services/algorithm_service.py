@@ -14,7 +14,7 @@ class AlgorithmService:
         sum2 = 0
         sum1_squared = 0
         sum2_squared = 0
-        pSum = 0
+        p_sum = 0
         matching_products = len(ratings1) # The lists already contain only matching products
         
         if matching_products == 0:
@@ -25,9 +25,12 @@ class AlgorithmService:
             sum2 += rating2
             sum1_squared += rating1 ** 2
             sum2_squared += rating2 ** 2
-            pSum += rating1 * rating2
+            p_sum += rating1 * rating2
 
-        num = pSum - (sum1 * sum2 / matching_products)
-        den = math.sqrt((sum1_squared - sum1 ** 2) * (sum2_squared - sum2 ** 2 / matching_products))
+        num = p_sum - (sum1 * sum2 / matching_products)
+        den = math.sqrt(
+            (sum1_squared - (sum1 ** 2) / matching_products) *
+            (sum2_squared - (sum2 ** 2) / matching_products)
+        )
         
         return num / den

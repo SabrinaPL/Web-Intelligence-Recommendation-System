@@ -9,7 +9,8 @@ class RecommendationController:
         try:
             # Read query params
             user_id = request.args.get("user_id")
-            
+            algorithm = request.args.get("algorithm", None)
+    
             # Validate required params
             if user_id is None:
                 return jsonify({"error": "Query parameter 'user_id' is required"}), 400
@@ -17,8 +18,8 @@ class RecommendationController:
             user_id = int(user_id)
 
             result = self.similarity_service.get_similar_users(
-                user_id
-                # TODO: add param to choose algorithm?
+                user_id,
+                algorithm
             )
             
             return jsonify(result), 200

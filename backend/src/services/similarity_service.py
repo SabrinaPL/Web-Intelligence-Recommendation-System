@@ -4,7 +4,7 @@ class SimilarityService:
         self.ratings_by_user = movies_data[2]
         self.algorithm_service = algorithm_service
 
-    def get_similar_users(self, user_id):
+    def get_similar_users(self, user_id, algorithm=None):
         user_ratings = self.ratings_by_user[user_id]
         similarities = {}
 
@@ -24,27 +24,30 @@ class SimilarityService:
                 target_user_ratings.append(user_ratings[movie_id])
                 other_user_ratings.append(other_ratings[movie_id])
             
-            similarity = self.algorithm_service.euclidean_distance(
-                target_user_ratings, 
-                other_user_ratings
-            )
+            if algorithm == 'pearson':
+                similarity = self.algorithm_service.pearson_correlation(
+                    target_user_ratings,
+                    other_user_ratings
+                )    
+            else:
+                similarity = self.algorithm_service.euclidean_distance(
+                    target_user_ratings, 
+                    other_user_ratings
+                )
             
             similarities[other_user_id] = round(similarity, 4) # I round the score to 4 decimal points
             
-            sorted_similarity_list = sorted(similarities.items(), key=lambda x: x[1], reverse=True) # Here I sort the similarity scores in descending order
+        sorted_similarity_list = sorted(similarities.items(), key=lambda x: x[1], reverse=True) # Here I sort the similarity scores in descending order
             
-            top_three_similar_users = sorted_similarity_list[:3]
-            users = self.users
-            
-            result = [
-                {
-                    "user_id": user_id,
-                    "name": users[user_id],
-                    "similarity": score
-                }
-                for user_id, score in top_three_similar_users
-            ]
-            
-            print(result)
-            
+        top_three_similar_users = sorted_similarity_list[:3]
+     
+        result = [
+            {
+                "user_id": user_id,
+                "name": self.users[user_id],
+                "similarity": score
+            }
+            for user_id, score in top_three_similar_users
+        ]
+
         return result
