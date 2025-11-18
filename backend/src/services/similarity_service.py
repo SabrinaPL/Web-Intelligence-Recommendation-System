@@ -1,8 +1,10 @@
 class SimilarityService:
     def __init__(self, movies_data, algorithm_service):
         self.users = movies_data[0]
-        self.ratings_by_user = movies_data[2]
+        self.ratings_by_user = movies_data[2] # User-based data
+        self.ratings_by_movie = movies_data[3] # Movie-based data
         self.algorithm_service = algorithm_service
+        self.movie_similarities = {} # I want to store precomputed table of similar movies
 
     def get_similar_users(self, user_id, algorithm=None):
         user_ratings = self.ratings_by_user[user_id]
@@ -49,3 +51,9 @@ class SimilarityService:
         ]
 
         return result
+    
+    def precompute_movie_similarities(self):
+        similarities = {}
+        
+    def get_similar_movies(self):
+        return self.movie_similarities

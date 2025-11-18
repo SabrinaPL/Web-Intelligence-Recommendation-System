@@ -29,6 +29,7 @@
       <div class="flex flex-col items-start">
         <label class="mb-1 text-sm">User:</label>
         <select
+          id="user"
           v-model="selectedUser"
           class="bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500"
         >
@@ -96,27 +97,24 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
+import { fetchSimilarity, fetchRecommendations, fetchUsers } from "../services/api";
 
-import { fetchSimilarity, fetchRecommendations } from "../services/api";
-
+const users = ref<{ id: number; name: string }[]>([]);
 const selectedUser = ref<number | null>(null);
 const selectedSimilarityAlgo = ref<string>("euclidean");
 const resultsText = ref<string>("");
 const tableHeaders = ref(["Movie", "ID", "Score"]);
-
-const users = ref([
-  { id: 1, name: "Andy" },
-  { id: 2, name: "Isabel" },
-  { id: 3, name: "John" },
-  { id: 4, name: "Angela" },
-  { id: 5, name: "Will" },
-  { id: 6, name: "Alicia" },
-  { id: 7, name: "Billy" },
-  { id: 8, name: "Rachel" }
-]);
-
 const tableData = ref<Array<{ title: string; id: number; score: number }>>([]);
+
+onMounted(async () => {
+  const response = await fetchUsers();
+
+  users.value = Object.entries(response).map(([id, name]) => ({
+    id: Number(id),
+    name: name as string,
+  }));
+});
 
 const getRecommendedMovies = async () => {
   if (!selectedUser.value) return;

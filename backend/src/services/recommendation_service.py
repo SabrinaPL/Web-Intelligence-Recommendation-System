@@ -3,8 +3,8 @@ class RecommendationService:
         self.movies = movies_data[1]
         self.movies_by_user = movies_data[2]
         self.algorithm_service = algorithm_service
-        
-    def get_recommendations_for_user(self, user_id, similar_users): 
+  
+    def get_recommendations_by_user(self, user_id, similar_users): 
         similar_users_filtered = [user for user in similar_users if user['similarity_score'] > 0]
         user_seen_movies = self.movies_by_user[user_id]
         
@@ -47,3 +47,5 @@ class RecommendationService:
         ]
         
         return result
+    
+    # def get_recommendations_by_item(self, movie_id, similar_movies):

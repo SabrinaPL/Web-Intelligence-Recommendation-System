@@ -17,3 +17,8 @@ export async function fetchRecommendations(userId: number, algorithm: string) {
   const res = await fetch(`http://localhost:5000/api/v1/recommendations?${query}`);
   return res.json();
 }
+
+export async function fetchUsers() {
+  const res = await fetch('http://localhost:5000/api/v1/users');
+  return res.json();
+};
