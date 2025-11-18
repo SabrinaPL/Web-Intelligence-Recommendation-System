@@ -9,6 +9,7 @@ class RecommendationService:
         user_seen_movies = self.movies_by_user[user_id]
         
         weighted_scores = {}
+        similarity_sums = {}
         
         for similar_user in similar_users_filtered:
             similar_user_id = similar_user['user_id']
@@ -18,24 +19,31 @@ class RecommendationService:
                 if movie_id in user_seen_movies:
                     continue # Skip movies that target use has already seen
                 
-                score = rating * similarity
-                
                 if movie_id not in weighted_scores:
                     weighted_scores[movie_id] = 0
                     
-                weighted_scores[movie_id] = round(
-                    weighted_scores.get(movie_id, 0) + score, 4
+                weighted_scores[movie_id] = (
+                    weighted_scores.get(movie_id, 0) + rating * similarity
                 )
                 
-        sorted_weighted_scores = sorted(weighted_scores.items(), key=lambda x: x[1], reverse=True) # Here I sort the weighted scores in descending order
+                similarity_sums[movie_id] = (
+                    similarity_sums.get(movie_id, 0) + similarity
+                )
+                
+        final_recommendation_scores = {
+            movie_id: round(weighted_scores[movie_id] / similarity_sums[movie_id], 4) # I round the score to 4 decimal points
+            for movie_id in weighted_scores
+        }
+                
+        sorted_recommendation_scores = sorted(final_recommendation_scores.items(), key=lambda x: x[1], reverse=True) # Here I sort the recommendation scores in descending order
         
         result = [
             {
                 "movie_id": movie_id,
                 "movie_title": self.movies[movie_id],
-                "weighted score": score
+                "recommendation_score": recommendation_score
             }
-            for movie_id, score in sorted_weighted_scores
+            for movie_id, recommendation_score in sorted_recommendation_scores
         ]
         
         return result

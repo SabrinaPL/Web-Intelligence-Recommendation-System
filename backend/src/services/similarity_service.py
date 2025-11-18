@@ -43,9 +43,9 @@ class SimilarityService:
             {
                 "user_id": user_id,
                 "name": self.users[user_id],
-                "similarity": score
+                "similarity_score": similarity_score
             }
-            for user_id, score in sorted_similarity_list
+            for user_id, similarity_score in sorted_similarity_list
         ]
 
         return result
