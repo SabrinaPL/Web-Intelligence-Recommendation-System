@@ -5,7 +5,7 @@ class RecommendationService:
         self.algorithm_service = algorithm_service
         
     def get_recommendations_for_user(self, user_id, similar_users): 
-        similar_users_filtered = [user for user in similar_users if user['similarity'] > 0]
+        similar_users_filtered = [user for user in similar_users if user['similarity_score'] > 0]
         user_seen_movies = self.movies_by_user[user_id]
         
         weighted_scores = {}
@@ -13,7 +13,7 @@ class RecommendationService:
         
         for similar_user in similar_users_filtered:
             similar_user_id = similar_user['user_id']
-            similarity = similar_user['similarity']
+            similarity_score = similar_user['similarity_score']
             
             for movie_id, rating in self.movies_by_user[similar_user_id].items():
                 if movie_id in user_seen_movies:
@@ -23,11 +23,11 @@ class RecommendationService:
                     weighted_scores[movie_id] = 0
                     
                 weighted_scores[movie_id] = (
-                    weighted_scores.get(movie_id, 0) + rating * similarity
+                    weighted_scores.get(movie_id, 0) + rating * similarity_score
                 )
                 
                 similarity_sums[movie_id] = (
-                    similarity_sums.get(movie_id, 0) + similarity
+                    similarity_sums.get(movie_id, 0) + similarity_score
                 )
                 
         final_recommendation_scores = {

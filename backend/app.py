@@ -30,14 +30,14 @@ try:
     
     # Register the main router and health check blueprint
     app.register_blueprint(main_blueprint)     
-    app.register_blueprint(health_blueprint, url_prefix="/api")
+    app.register_blueprint(health_blueprint, url_prefix="/api/v1")
 
     # Create and register remaining blueprints
     recommendations_blueprint = create_recommendations_blueprint(recommendation_controller)
-    app.register_blueprint(recommendations_blueprint, url_prefix="/api")
+    app.register_blueprint(recommendations_blueprint, url_prefix="/api/v1")
 
     similarity_blueprint = create_similarity_blueprint(similarity_controller)
-    app.register_blueprint(similarity_blueprint, url_prefix="/api")
+    app.register_blueprint(similarity_blueprint, url_prefix="/api/v1")
                 
 except Exception as e:
     print(f"Error loading CSV files: {e}")
