@@ -8,6 +8,7 @@ class SimilarityController:
         try:
             # Read query params
             user_id = request.args.get("user_id")
+            algorithm = request.args.get("algorithm", None)
             
             # Validate required params
             if user_id is None:
@@ -16,8 +17,8 @@ class SimilarityController:
             user_id = int(user_id)
 
             result = self.similarity_service.get_similar_users(
-                user_id
-                # TODO: add param to choose algorithm?
+                user_id,
+                algorithm
             )
             
             return jsonify(result), 200

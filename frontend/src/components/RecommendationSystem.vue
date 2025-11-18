@@ -67,9 +67,7 @@
       <table class="w-full text-left border-collapse bg-gray-800 rounded-xl overflow-hidden shadow-lg">
         <thead class="bg-gray-700 text-gray-300 uppercase text-sm">
           <tr>
-            <th class="px-4 py-3">Movie</th>
-            <th class="px-4 py-3">ID</th>
-            <th class="px-4 py-3">Score</th>
+            <th v-for="header in tableHeaders" :key="header" class="px-4 py-3">{{ header }}</th>
           </tr>
         </thead>
 
@@ -105,6 +103,7 @@ import { fetchSimilarity, fetchRecommendations } from "../services/api";
 const selectedUser = ref<number | null>(null);
 const selectedSimilarityAlgo = ref<string>("euclidean");
 const resultsText = ref<string>("");
+const tableHeaders = ref(["Movie", "ID", "Score"]);
 
 const users = ref([
   { id: 1, name: "Andy" },
@@ -124,6 +123,8 @@ const getRecommendedMovies = async () => {
 
   try {
     const data = await fetchRecommendations(selectedUser.value, selectedSimilarityAlgo.value);
+
+    tableHeaders.value = ["Movie", "ID", "Score"];
 
     tableData.value = data
       .slice(0, 3)  // Only display top 3
@@ -145,6 +146,8 @@ const getTopMatchingUsers = async () => {
 
   try {
     const data = await fetchSimilarity(selectedUser.value, selectedSimilarityAlgo.value);
+
+    tableHeaders.value = ["User", "ID", "Score"];
 
     tableData.value = data
       .slice(0, 3)
