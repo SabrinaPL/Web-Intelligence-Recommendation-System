@@ -16,13 +16,13 @@ configure_cors(app)
 
 # Load the movies data and instantiate dependencies to adhere to IoC and DI principles
 try:
-    # movie_data_large = read_csv("src/data/movies_large/users.csv", "src/data/movies_large/movies.csv", "src/data/movies_large/ratings.csv")
-    movie_data_small = read_csv("src/data/movies_small/users.csv", "src/data/movies_small/movies.csv", "src/data/movies_small/ratings.csv")
+    movie_data_large = read_csv("src/data/movies_large/users.csv", "src/data/movies_large/movies.csv", "src/data/movies_large/ratings.csv")
+    # movie_data_small = read_csv("src/data/movies_small/users.csv", "src/data/movies_small/movies.csv", "src/data/movies_small/ratings.csv")
 
     # Instantiate and DI-inject necessary dependencies and movie data into services
     algorithm_service = AlgorithmService()
-    recommendation_service = RecommendationService(movie_data_small, algorithm_service)
-    similarity_service = SimilarityService(movie_data_small, algorithm_service)
+    recommendation_service = RecommendationService(movie_data_large, algorithm_service)
+    similarity_service = SimilarityService(movie_data_large, algorithm_service)
     
     # Instantiate controllers
     recommendation_controller = RecommendationController(recommendation_service, similarity_service)

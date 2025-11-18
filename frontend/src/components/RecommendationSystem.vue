@@ -4,20 +4,20 @@
     <!-- Buttons -->
     <div class="flex flex-wrap gap-4 justify-center mb-10">
       <button
-        class="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 transition shadow-lg"
-      >
+         class="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 transition shadow-lg"
+        @click="getTopMatchingUsers">
         Find top matching users
       </button>
 
       <button
         class="px-5 py-2.5 rounded-lg bg-green-600 hover:bg-green-700 transition shadow-lg"
+        @click="getRecommendedMovies"
       >
         Find recommended movies
       </button>
 
       <button
-        class="px-5 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-700 transition shadow-lg"
-      >
+        class="px-5 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-700 transition shadow-lg">
         Find recommendations, item-based
       </button>
     </div>
@@ -32,8 +32,8 @@
           v-model="selectedUser"
           class="bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500"
         >
-          <option v-for="u in users" :key="u.id" :value="u.id">
-            {{ u.name }}
+          <option v-for="user in users" :key="user.id" :value="user.id">
+            {{ user.name }}
           </option>
         </select>
       </div>
@@ -100,19 +100,65 @@
 <script lang="ts" setup>
 import { ref } from "vue";
 
+import { fetchSimilarity, fetchRecommendations } from "../services/api";
+
 const selectedUser = ref<number | null>(null);
 const selectedSimilarityAlgo = ref<string>("euclidean");
 const resultsText = ref<string>("");
 
 const users = ref([
-  { id: 1, name: "User A" },
-  { id: 2, name: "User B" },
-  { id: 3, name: "User C" }
+  { id: 1, name: "Andy" },
+  { id: 2, name: "Isabel" },
+  { id: 3, name: "John" },
+  { id: 4, name: "Angela" },
+  { id: 5, name: "Will" },
+  { id: 6, name: "Alicia" },
+  { id: 7, name: "Billy" },
+  { id: 8, name: "Rachel" }
 ]);
 
-const tableData = ref([
-  { title: "The Night Listener", id: 6, score: 3.5003 },
-  { title: "Lady in the Water", id: 1, score: 2.7561 },
-  { title: "Just My Luck", id: 3, score: 2.4620 }
-]);
+const tableData = ref<Array<{ title: string; id: number; score: number }>>([]);
+
+const getRecommendedMovies = async () => {
+  if (!selectedUser.value) return;
+
+  try {
+    const data = await fetchRecommendations(selectedUser.value, selectedSimilarityAlgo.value);
+
+    tableData.value = data
+      .slice(0, 3)  // Only display top 3
+      .map((movie: any) => ({
+        title: movie.movie_title,
+        id: movie.movie_id,
+        score: parseFloat(movie.recommendation_score)
+      }));
+
+    resultsText.value = "3";
+  } catch (err) {
+    console.error(err);
+    resultsText.value = "Error fetching recommendations";
+  }
+};
+
+const getTopMatchingUsers = async () => {
+  if (!selectedUser.value) return;
+
+  try {
+    const data = await fetchSimilarity(selectedUser.value, selectedSimilarityAlgo.value);
+
+    tableData.value = data
+      .slice(0, 3)
+      .map((user: any) => ({
+        title: user.name,               
+        id: user.user_id,                
+        score: parseFloat(user.similarity_score)
+      }));
+
+    resultsText.value = "3";
+  } catch (err) {
+    console.error(err);
+    resultsText.value = "Error fetching similarity";
+  }
+};
+
 </script>
