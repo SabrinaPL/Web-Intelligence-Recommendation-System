@@ -22,9 +22,9 @@ class RecommendationController:
                 algorithm
             )
             
-            movie_recommendations = self.recommendation_service.get_recommendations_for_user(user_id, similar_users)
+            result = self.recommendation_service.get_recommendations_for_user(user_id, similar_users)
             
-            # return jsonify(result), 200
+            return jsonify(result), 200
         
         except Exception as e:
             return jsonify({"error": str(e)}), 500
