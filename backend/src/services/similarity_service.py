@@ -52,8 +52,47 @@ class SimilarityService:
 
         return result
     
-    def precompute_movie_similarities(self):
-        similarities = {}
+    def precompute_movie_similarities(self, algorithm):
+        movie_similarities_table = {}
+        movies = list(self.ratings_by_movie.keys())
         
+        if algorithm is None:
+            print("Algorithm is required to compute movie similarities table")
+            
+        for i in range(len(movies)):
+            target_movie = movies[i]
+
+            for j in range(i + 1, len(movies)):
+                movie_to_compare = movies[j]
+                
+                shared_users = (
+                    set(self.ratings_by_movie[target_movie].keys()) &
+                    set(self.ratings_by_movie[movie_to_compare].keys())
+                )
+                
+                if not shared_users: # No need to compare if ther are no shared users
+                    continue
+                
+                if target_movie not in movie_similarities_table:
+                    movie_similarities_table[target_movie] = {}
+                
+                ratings_target_movie = [self.ratings_by_movie[target_movie][user] for user in shared_users]
+                ratings_movie_to_compare = [self.ratings_by_movie[movie_to_compare][user] for user in shared_users]
+
+                similarity = self.algorithm_service.euclidean_distance(ratings_target_movie, ratings_movie_to_compare)
+                
+                movie_similarities_table[target_movie][movie_to_compare] = similarity
+                movie_similarities_table.setdefault(movie_to_compare, {})[target_movie] = similarity
+                
+                print(movie_similarities_table)
+                
+   
+            
+        # TODO: loop through all movies, find movie to compare (one at a time) that have USER(S) that have rated BOTH movies -> calc sim score on those user ratings
+        # TODO: Create two vectors - one with ratings from movie A, the other for movie B
+        # TODO: call euclidean distance to calc sim score on those two vectors
+        # TODO: store sim in the movie_similarities_table
+        # Skip if there are no shared users (that have ratde both movies)
+            
     def get_similar_movies(self):
         return self.movie_similarities

@@ -25,8 +25,11 @@ try:
     # Instantiate and DI-inject necessary dependencies and movie data into services
     algorithm_service = AlgorithmService()
     recommendation_service = RecommendationService(movie_data_large, algorithm_service)
-    similarity_service = SimilarityService(movie_data_large, algorithm_service)
     user_service = UserService(movie_data_large)
+    similarity_service = SimilarityService(movie_data_large, algorithm_service)
+    
+    # Precompute movie similarities to use for item-based recommendations
+    similarity_service.precompute_movie_similarities(algorithm="euclidean")
     
     # Instantiate controllers
     recommendation_controller = RecommendationController(recommendation_service, similarity_service)
