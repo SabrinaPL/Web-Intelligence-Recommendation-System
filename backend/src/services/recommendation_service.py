@@ -48,4 +48,5 @@ class RecommendationService:
         
         return result
     
-    # def get_recommendations_by_item(self, movie_id, similar_movies):
+    def get_recommendations_by_movie(self, movie_id, similar_movies):
+        print('in get recommendations item-based service')

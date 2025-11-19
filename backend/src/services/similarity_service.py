@@ -59,7 +59,7 @@ class SimilarityService:
         if algorithm is None:
             print("Algorithm is required to compute movie similarities table")
             
-        for i in range(len(movies)):
+        for i in range(len(movies)): # I need to loop through all movies and find movies to compare that movie to that has users that has rated both movies
             target_movie = movies[i]
 
             for j in range(i + 1, len(movies)):
@@ -70,7 +70,7 @@ class SimilarityService:
                     set(self.ratings_by_movie[movie_to_compare].keys())
                 )
                 
-                if not shared_users: # No need to compare if ther are no shared users
+                if not shared_users: # No need to compare if there are no shared users (i.e. users that have rated both the target movie and the movie to be compared)
                     continue
                 
                 if target_movie not in movie_similarities_table:
@@ -84,15 +84,5 @@ class SimilarityService:
                 movie_similarities_table[target_movie][movie_to_compare] = similarity
                 movie_similarities_table.setdefault(movie_to_compare, {})[target_movie] = similarity
                 
-                print(movie_similarities_table)
-                
-   
-            
-        # TODO: loop through all movies, find movie to compare (one at a time) that have USER(S) that have rated BOTH movies -> calc sim score on those user ratings
-        # TODO: Create two vectors - one with ratings from movie A, the other for movie B
-        # TODO: call euclidean distance to calc sim score on those two vectors
-        # TODO: store sim in the movie_similarities_table
-        # Skip if there are no shared users (that have ratde both movies)
-            
     def get_similar_movies(self):
         return self.movie_similarities

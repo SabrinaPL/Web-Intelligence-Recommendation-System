@@ -6,7 +6,6 @@ class RecommendationController:
         self.similarity_service = similarity_service
         
     def get_recommendations(self):
-        # TODO: check params for recommendation method, if user - user-based, if item - item-based
         # Read query params
         self.user_id = request.args.get("user_id")
         self.algorithm = request.args.get("algorithm", "euclidean") # Euclidean is default
@@ -42,6 +41,17 @@ class RecommendationController:
         except Exception as e:
             return jsonify({"error": str(e)}), 500
         
-    # def get_recommendations_by_movie(self):
-    #     try:
-    #         user_id = int(self.user_id)           
+    def get_recommendations_by_movie(self):
+         try:
+             user_id = int(self.user_id)
+             
+             similar_movies = self.similarity_service.get_similar_movies() # Fetch the precomputed table of movie similarities
+             
+             result = self.recommendation_service.get_recommendations_by_movie(user_id, similar_movies)
+             
+             return jsonify(result), 200
+         
+         except Exception as e:
+             return jsonify({"error": str(e)}), 500
+             
+                     
