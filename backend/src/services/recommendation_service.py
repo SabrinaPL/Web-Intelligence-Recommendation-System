@@ -48,11 +48,40 @@ class RecommendationService:
         
         return result
     
-    def get_recommendations_by_movie(self, user_id, similar_movies):
+    def get_recommendations_by_movie(self, user_id, similar_movies): 
         user_seen_movies = self.movies_by_user[user_id]
+        movies_to_check = set(similar_movies.keys()) - set(user_seen_movies.keys())
         
-        movies_to_check = set(similar_movies.keys()) - set(user_seen_movies) # I want to filter out movies user has already seen
+        weighted_scores = {}
+        similarity_sums = {}
         
-        print(similar_movies)
-        print(user_seen_movies)
-        # print(movies_to_check)
+        for movie_id in movies_to_check:
+            for seen_movie_id, rating in user_seen_movies.items():
+                similarity_score = similar_movies.get(movie_id, {}).get(seen_movie_id, 0)
+                
+                if similarity_score <= 0:
+                    continue
+                
+                weighted_scores[movie_id] = weighted_scores.get(movie_id, 0) + rating * similarity_score
+                similarity_sums[movie_id] = similarity_sums.get(movie_id, 0) + similarity_score
+                
+        final_recommendation_scores = {
+            movie_id: round(weighted_scores[movie_id] / similarity_sums[movie_id], 4)
+            for movie_id in weighted_scores
+            if similarity_sums[movie_id] > 0
+        }
+        
+        sorted_recommendation_scores = sorted(
+            final_recommendation_scores.items(), key=lambda x: x[1], reverse=True
+        )
+        
+        result = [
+            {
+                "movie_id": movie_id,
+                "movie_title": self.movies[movie_id],
+                "recommendation_score": recommendation_score
+            }
+            for movie_id, recommendation_score in sorted_recommendation_scores
+        ]
+        
+        return result

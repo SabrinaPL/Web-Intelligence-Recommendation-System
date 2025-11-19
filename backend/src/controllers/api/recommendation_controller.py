@@ -46,10 +46,7 @@ class RecommendationController:
              user_id = int(self.user_id)
              
              similar_movies = self.similarity_service.get_similar_movies() # Fetch the precomputed table of movie similarities
-             
-             print('similar movies')
-             print(similar_movies)
-             
+
              result = self.recommendation_service.get_recommendations_by_movie(user_id, similar_movies)
              
              return jsonify(result), 200
