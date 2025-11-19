@@ -8,10 +8,11 @@ export async function fetchSimilarity(userId: number, algorithm: string) {
   return res.json();
 }
 
-export async function fetchRecommendations(userId: number, algorithm: string) {
+export async function fetchRecommendations(userId: number, algorithm: string, method: string) {
   const query = new URLSearchParams({
     user_id: userId.toString(),
     algorithm,
+    method
   });
 
   const res = await fetch(`http://localhost:5000/api/v1/recommendations?${query}`);

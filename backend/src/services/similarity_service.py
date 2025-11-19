@@ -4,7 +4,7 @@ class SimilarityService:
         self.ratings_by_user = movies_data[2] # User-based data
         self.ratings_by_movie = movies_data[3] # Movie-based data
         self.algorithm_service = algorithm_service
-        self.movie_similarities = {} # I want to store precomputed table of similar movies
+        self.movie_similarities_table = {} # I want to store precomputed table of similar movies
 
     def get_similar_users(self, user_id, algorithm=None):
         user_ratings = self.ratings_by_user[user_id]
@@ -53,7 +53,6 @@ class SimilarityService:
         return result
     
     def precompute_movie_similarities(self, algorithm):
-        movie_similarities_table = {}
         movies = list(self.ratings_by_movie.keys())
         
         if algorithm is None:
@@ -73,16 +72,16 @@ class SimilarityService:
                 if not shared_users: # No need to compare if there are no shared users (i.e. users that have rated both the target movie and the movie to be compared)
                     continue
                 
-                if target_movie not in movie_similarities_table:
-                    movie_similarities_table[target_movie] = {}
+                if target_movie not in self.movie_similarities_table:
+                    self.movie_similarities_table[target_movie] = {}
                 
                 ratings_target_movie = [self.ratings_by_movie[target_movie][user] for user in shared_users]
                 ratings_movie_to_compare = [self.ratings_by_movie[movie_to_compare][user] for user in shared_users]
 
                 similarity = self.algorithm_service.euclidean_distance(ratings_target_movie, ratings_movie_to_compare)
                 
-                movie_similarities_table[target_movie][movie_to_compare] = similarity
-                movie_similarities_table.setdefault(movie_to_compare, {})[target_movie] = similarity
+                self.movie_similarities_table[target_movie][movie_to_compare] = similarity
+                self.movie_similarities_table.setdefault(movie_to_compare, {})[target_movie] = similarity
                 
     def get_similar_movies(self):
-        return self.movie_similarities
+        return self.movie_similarities_table

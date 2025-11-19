@@ -48,5 +48,11 @@ class RecommendationService:
         
         return result
     
-    def get_recommendations_by_movie(self, movie_id, similar_movies):
-        print('in get recommendations item-based service')
+    def get_recommendations_by_movie(self, user_id, similar_movies):
+        user_seen_movies = self.movies_by_user[user_id]
+        
+        movies_to_check = set(similar_movies.keys()) - set(user_seen_movies) # I want to filter out movies user has already seen
+        
+        print(similar_movies)
+        print(user_seen_movies)
+        # print(movies_to_check)

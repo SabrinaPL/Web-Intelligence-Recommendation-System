@@ -11,13 +11,14 @@
 
       <button
         class="px-5 py-2.5 rounded-lg bg-green-600 hover:bg-green-700 transition shadow-lg"
-        @click="getRecommendedMovies"
+        @click="getRecommendedMovies('user')"
       >
         Find recommended movies
       </button>
 
       <button
-        class="px-5 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-700 transition shadow-lg">
+        class="px-5 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-700 transition shadow-lg"
+        @click="getRecommendedMovies('item')">
         Find recommendations, item-based
       </button>
     </div>
@@ -116,11 +117,11 @@ onMounted(async () => {
   }));
 });
 
-const getRecommendedMovies = async () => {
+const getRecommendedMovies = async (method: "user" | "item" = "user") => {
   if (!selectedUser.value) return;
 
   try {
-    const data = await fetchRecommendations(selectedUser.value, selectedSimilarityAlgo.value);
+    const data = await fetchRecommendations(selectedUser.value, selectedSimilarityAlgo.value, method);
 
     tableHeaders.value = ["Movie", "ID", "Score"];
 
